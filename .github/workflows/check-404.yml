@@ -46,6 +46,7 @@ jobs:
           check /502 502
           check /100 404
           check /999 404
+          check /407 404
           # CSS, JS and fonts referenced from a nested missing path must still load
           # (CSS is inlined into the HTML, so the font URLs live in its <style> block).
           for a in $(curl -s "$SITE/deep/lost/page" | grep -oE '/_next/static/[^"()]+\.(css|js|woff2)' | sort -u); do

@@ -24,8 +24,10 @@ export function Counter({
   destinations,
   ghost: art,
   extra,
-  greeting,
+  greeting: greetingEn,
+  greetingHi,
   details,
+  detailsHi,
   code,
 }: {
   destinations: Destination[];
@@ -33,8 +35,11 @@ export function Counter({
   extra?: React.ReactNode;
   /** Replaces the visit-based greeting (used on the status-code pages). */
   greeting?: string;
+  greetingHi?: string;
   /** On status-code pages, Ask the ghost explains the code instead of guessing a room. */
   details?: string;
+  /** The same, in Hindi. */
+  detailsHi?: string;
   /** The status code (shown in the hint to ask the ghost). */
   code?: number;
 }) {
@@ -51,6 +56,8 @@ export function Counter({
   const [announce, setAnnounce] = useState("");
   const [typed, setTyped] = useState(0); // words of the answer shown so far
   const [talking, setTalking] = useState(false);
+  const [asked, setAsked] = useState(false); // the Ask button glows until it's clicked once
+  const voice = useRef<HTMLAudioElement | null>(null);
   const ghost = useRef<HTMLDivElement>(null);
   const rack = useRef<HTMLDivElement>(null);
   const cubbies = useRef<(HTMLAnchorElement | null)[]>([]);
@@ -60,7 +67,8 @@ export function Counter({
   const name = (i: number) => routeTitle(t, destinations[i].href, destinations[i].title);
   const place = routeTitle(t, best.href, best.title);
   // What the ghost says when you ask: on code pages and the 404, what the code means.
-  const said = details ?? t.whisper(place);
+  const said = (lang === "hi" ? detailsHi : undefined) ?? details ?? t.whisper(place);
+  const greeting = (lang === "hi" ? greetingHi : undefined) ?? greetingEn;
   const seed = fnv1a(path);
   const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
 
@@ -95,23 +103,50 @@ export function Counter({
   // ---- Ask the ghost: the answer types into the bubble and is read aloud ----
   const words = said.split(" ");
   const hush = () => {
+    voice.current?.pause();
+    voice.current = null;
     if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
     setTalking(false);
   };
-  const speak = (text: string) => {
-    if (!sound.isOn() || !("speechSynthesis" in window)) return;
+  // Type the words out over `ms` milliseconds.
+  const typeOver = (ms: number) => {
+    const step = Math.max(90, Math.min(320, ms / words.length));
+    words.forEach((_, i) => later(() => setTyped(i + 1), i * step));
+  };
+  // The browser's own voice: only a fallback if a recording is missing.
+  const speakBrowser = (text: string) => {
+    if (!("speechSynthesis" in window)) return typeOver(words.length * 190);
     const synth = window.speechSynthesis;
     synth.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    const voices = synth.getVoices().filter((v) => v.lang.toLowerCase().startsWith("en"));
-    // a light, friendly voice if there is one; otherwise the default English voice
-    u.voice = voices.find((v) => /female|zira|samantha|aria|jenny|google uk english female/i.test(v.name)) ?? voices[0] ?? null;
-    u.lang = u.voice?.lang ?? "en-US";
+    const want = lang === "hi" ? "hi" : "en";
+    const voices = synth.getVoices().filter((v) => v.lang.toLowerCase().startsWith(want));
+    u.voice = voices.find((v) => /female|zira|samantha|aria|jenny|swara|kalpana/i.test(v.name)) ?? voices[0] ?? null;
+    u.lang = u.voice?.lang ?? (lang === "hi" ? "hi-IN" : "en-US");
     u.rate = 0.92;
-    u.pitch = 1.45; // a little higher and floatier: a small ghost
+    u.pitch = 1.45;
     u.onstart = () => setTalking(true);
     u.onend = u.onerror = () => setTalking(false);
     synth.speak(u);
+    typeOver(words.length * 190);
+  };
+  // The ghost's own recorded voice (made with Kokoro, see README), in English or
+  // Hindi; the words type out in time with it.
+  const speak = (text: string) => {
+    if (!sound.isOn()) return typeOver(words.length * 190);
+    if (code === undefined || !details) return speakBrowser(text);
+    const a = new Audio(`/voice/${lang === "hi" ? "hi" : "en"}/${code}.mp3`);
+    voice.current = a;
+    a.volume = 0.95;
+    a.onplaying = () => {
+      setTalking(true);
+      typeOver((a.duration || words.length * 0.19) * 1000 * 0.92);
+    };
+    a.onended = a.onpause = () => setTalking(false);
+    a.onerror = () => {
+      if (voice.current === a) speakBrowser(text);
+    };
+    a.play().catch(() => voice.current === a && speakBrowser(text));
   };
   const light = () => {
     timers.current.forEach((id) => window.clearTimeout(id));
@@ -134,10 +169,14 @@ export function Counter({
       setListen("heard");
       setLightMsg(said);
       speak(said);
-      // the words appear at about the pace they are spoken
-      words.forEach((_, i) => later(() => setTyped(i + 1), i * 190));
     }, 450);
   };
+
+  // a new language mid-answer: stop and let them ask again
+  useEffect(() => {
+    hush();
+    setListen("idle");
+  }, [lang]);
 
   // stop talking when sound is turned off or the page goes away
   useEffect(() => {
@@ -361,7 +400,15 @@ export function Counter({
           </div>
         </div>
 
-        <button type="button" className={`button ${s.lanternBtn}`} onClick={light}>
+        <button
+          type="button"
+          className={`button ${s.lanternBtn}`}
+          data-nudge={!asked || undefined}
+          onClick={() => {
+            setAsked(true);
+            light();
+          }}
+        >
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
             <path d="M4 5h16v10H9l-4 4v-4H4z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
             <path d="M8 10h.01M12 10h.01M16 10h.01" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />

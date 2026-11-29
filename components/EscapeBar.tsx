@@ -6,8 +6,23 @@ import s from "./office.module.css";
 
 // Plain explanation and a Home link. Server-rendered in English, so it
 // works with JS off and in a fresh tab: a real href, no history.back().
-export function EscapeBar({ stamp, headline, explain }: { stamp?: React.ReactNode; headline?: string; explain?: string }) {
+export function EscapeBar({
+  stamp,
+  headline: headlineEn,
+  explain: explainEn,
+  headlineHi,
+  explainHi,
+}: {
+  stamp?: React.ReactNode;
+  headline?: string;
+  explain?: string;
+  headlineHi?: string;
+  explainHi?: string;
+}) {
   const { path, t, lang } = useOffice();
+  const hi = lang === "hi";
+  const headline = (hi && headlineHi) || headlineEn;
+  const explain = (hi && explainHi) || explainEn;
   // A pencil squiggle under the last word of the headline.
   const words = (headline ?? t.headline).split(" ");
   const last = words.pop();
@@ -24,7 +39,7 @@ export function EscapeBar({ stamp, headline, explain }: { stamp?: React.ReactNod
         </span>
       </h1>
       {explain ? (
-        <p className={`copy ${s.explain}`} lang="en">{explain}</p>
+        <p className={`copy ${s.explain}`} lang={hi && explainHi ? "hi" : "en"}>{explain}</p>
       ) : (
         <p className={`copy ${s.explain}`}>
           {t.explain.before}

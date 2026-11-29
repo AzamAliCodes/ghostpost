@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { en } from "@/lib/i18n";
 import { GHOSTS } from "@/lib/ghosts";
 import { HTTP_CODES } from "@/lib/httpCodes";
-import { CODE_DETAILS } from "@/lib/codeDetails";
+import { CODE_DETAILS, CODE_DETAILS_HI } from "@/lib/codeDetails";
+import { CODES_HI } from "@/lib/codesHi";
 import { STATUSES, hasPage } from "@/lib/statuses";
 import { postmarkDate } from "@/lib/dates";
 import { ledger } from "@/lib/ledger";
@@ -38,6 +39,8 @@ export default async function CodePage({ params }: { params: Promise<{ code: str
   const iso = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
   const destinations = ledger.map((r) => ({ href: r.href, title: r.title }));
   const explain = `This page answered with a ${code}: ${name}. ${known?.text ?? line}`;
+  const [titleHi, noteHi] = CODES_HI[code] ?? [title, note];
+  const explainHi = `इस पेज ने ${code} जवाब दिया: ${titleHi}`;
 
   return (
     <OfficeProvider path={path} best={{ href: "/", title: "Home" }} confident today={iso}>
@@ -52,8 +55,8 @@ export default async function CodePage({ params }: { params: Promise<{ code: str
           </span>
         </header>
         <main id="main" className={s.layout}>
-          <EscapeBar headline={title} explain={explain} stamp={<HeroStamp path={path} date={date} ghost={ghost} code={code} />} />
-          <Counter destinations={destinations} ghost={ghost} greeting={note} details={CODE_DETAILS[code] ?? `${code} ${name}: ${line}`} code={code} extra={<SaveStamp ghostSrc={ghost.src} code={code} headline={title} />} />
+          <EscapeBar headline={title} explain={explain} headlineHi={titleHi} explainHi={explainHi} stamp={<HeroStamp path={path} date={date} ghost={ghost} code={code} />} />
+          <Counter destinations={destinations} ghost={ghost} greeting={note} greetingHi={noteHi} details={CODE_DETAILS[code] ?? `${code} ${name}: ${line}`} detailsHi={CODE_DETAILS_HI[code]} code={code} extra={<SaveStamp ghostSrc={ghost.src} code={code} headline={title} />} />
         </main>
       </div>
       <CodeIntro code={code} label={label} />

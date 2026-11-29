@@ -20,6 +20,7 @@ export const GHOSTS: Ghost[] = [
   g(6, 447, 520, "A ghost in an orange beanie with a pumpkin and a drink"),
   g(7, 302, 282, "A ghost waving its arms"),
   g(8, 421, 520, "A grumpy ghost in a purple hat with a candy basket"),
+  g(9, 415, 520, "A ghost in a knit hat and scarf holding a pumpkin coffee"),
 ];
 
 /** A ghost picked from any text (a path, a page name). Add an offset to get a different one. */

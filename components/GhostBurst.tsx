@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { GHOSTS } from "@/lib/ghosts";
-import { afterIntro } from "@/lib/intro";
+import { afterIntro, booThisLoad } from "@/lib/intro";
 import s from "./office.module.css";
 
 // The first two seconds: every ghost in the office pops out of the middle,
@@ -33,7 +33,7 @@ export function GhostBurst() {
         setRun((r) => r + 1);
       });
     };
-    if (!burstThisLoad) play(true);
+    if (!burstThisLoad && booThisLoad()) play(true);
     const onEvent = () => play();
     window.addEventListener("ghost-burst", onEvent);
     return () => {

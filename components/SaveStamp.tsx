@@ -5,6 +5,7 @@ import { postcardSvg, renderPostcard } from "@/lib/postcard";
 import { toAddress } from "@/lib/address";
 import { localPostmark } from "@/lib/dates";
 import * as sound from "@/lib/sound";
+import { GHOSTS } from "@/lib/ghosts";
 import { useOffice } from "./OfficeContext";
 import s from "./office.module.css";
 
@@ -22,10 +23,15 @@ export function SaveStamp({
   const { path, lang } = useOffice();
   const dlg = useRef<HTMLDialogElement>(null);
   const [card, setCard] = useState<{ url: string; name: string } | null>(null);
+  const [party, setParty] = useState(0); // each Save opens with a little burst of stamps, letters and ghosts
 
   const open = async () => {
     sound.play("rustle");
     dlg.current?.showModal();
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setParty((n) => n + 1);
+      window.setTimeout(() => sound.play("chime"), 120);
+    }
     if (card) return;
     const slug = path.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").slice(0, 40) || "lost";
     // The ghost goes into the SVG as a data URL: an SVG drawn to a canvas can't fetch files.
@@ -64,6 +70,33 @@ export function SaveStamp({
           }
         }}
       >
+        {party > 0 && (
+          <div className={s.party} key={party} aria-hidden="true" onAnimationEnd={(e) => e.target === e.currentTarget.lastElementChild && setParty(0)}>
+            {Array.from({ length: 34 }, (_, i) => {
+              const a = (i / 34) * Math.PI * 2 + (i % 3) * 0.15;
+              const d = 150 + (i % 5) * 45;
+              const kind = i % 6; // paper bits, little stamps, envelopes, ghosts
+              const style = {
+                "--x": `${Math.round(Math.cos(a) * d)}px`,
+                "--y": `${Math.round(Math.sin(a) * d * 0.75 - 40)}px`,
+                "--r": `${((i * 67) % 540) - 270}deg`,
+                animationDelay: `${(i % 7) * 25}ms`,
+              } as React.CSSProperties;
+              if (kind === 4)
+                // eslint-disable-next-line @next/next/no-img-element
+                return <img key={i} className={s.bit} style={style} src={GHOSTS[i % GHOSTS.length].small} width={34} height={34} alt="" />;
+              if (kind === 3)
+                return (
+                  <svg key={i} className={s.bit} style={style} viewBox="0 0 24 18" width="22" height="17">
+                    <rect x="1" y="1" width="22" height="16" rx="2" fill="#fff2cf" stroke="#542430" strokeWidth="1.6" />
+                    <path d="M1 2l11 8 11-8" fill="none" stroke="#542430" strokeWidth="1.6" />
+                  </svg>
+                );
+              if (kind === 2) return <span key={i} className={`${s.bit} ${s.bitStamp}`} style={style} />;
+              return <span key={i} className={`${s.bit} ${s.bitPaper}`} style={{ ...style, background: ["#542430", "#e5ab9e", "#f28c28", "#fff2cf"][i % 4] }} />;
+            })}
+          </div>
+        )}
         <div className={s.saveInner}>
           <h2 id="save-title" className="headline">{hi ? "आपकी टिकट" : "Your stamp"}</h2>
           <div className={s.savePreview}>

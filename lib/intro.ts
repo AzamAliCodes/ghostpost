@@ -23,3 +23,20 @@ export function afterIntro(fn: () => void) {
   if (waiting) void introGone.then(fn);
   else fn();
 }
+
+// The Boo (blast + "wooo") belongs to opening the site: a reload, or arriving
+// from somewhere else (typed address, bookmark, another site). Moving between
+// our own pages never repeats it, even when that is a full page load.
+let fresh: boolean | null = null;
+export function booThisLoad(): boolean {
+  if (fresh !== null) return fresh;
+  const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+  if (nav?.type === "reload") return (fresh = true);
+  if (nav?.type === "back_forward") return (fresh = false);
+  try {
+    fresh = !document.referrer || new URL(document.referrer).origin !== location.origin;
+  } catch {
+    fresh = true;
+  }
+  return fresh;
+}

@@ -1,4 +1,4 @@
-import { afterIntro } from "./intro";
+import { afterIntro, booThisLoad } from "./intro";
 // Every sound in the office: paper and stamp sounds are short CC0 recordings
 // (public/sounds/paper-*.mp3); the rest is synthesised with Web Audio.
 // Silent until enable() is called from a click or key press.
@@ -319,6 +319,7 @@ let greeted = false;
 export function greetOnce() {
   if (greeted || !on) return;
   greeted = true;
+  if (!booThisLoad()) return; // only on a reload or a fresh visit, never between our own pages
   // on code pages, wait for the stamp intro to go so the sound lands with the blast
   afterIntro(() => {
     playClip(CLIPS.woo);

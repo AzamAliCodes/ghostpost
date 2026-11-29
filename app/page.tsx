@@ -43,7 +43,7 @@ export default function Home() {
         <p className="copy">We look after the ghosts that broken links leave behind, and help them get home. Open all day, every day. Found a ghost we missed? Tell us.</p>
         <p className="copy">
           {/* plain <a>: a missing page is a full load with a real 404 */}
-          Want to meet one? <a href="/blgo/old-post">Try a broken link</a>.
+          Want to meet one? <a href="/404">Try a broken link</a>.
         </p>
       </section>
     </SitePage>

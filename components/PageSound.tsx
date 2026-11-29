@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import * as sound from "@/lib/sound";
+import { booThisLoad } from "@/lib/intro";
 import { load, save } from "@/lib/storage";
 import s from "./office.module.css";
 
@@ -29,7 +30,7 @@ export function PageSound() {
       if (!onRef.current) return;
       sound.enable();
       // Sound could not start on load: replay the Boo blast with its sound now.
-      if (!sound.hasGreeted()) window.dispatchEvent(new Event("ghost-burst"));
+      if (!sound.hasGreeted() && booThisLoad()) window.dispatchEvent(new Event("ghost-burst"));
       greet();
     };
     // Only if the visitor chose "on" themselves before: try to greet on load.
@@ -55,9 +56,8 @@ export function PageSound() {
     sound.enable();
     setOn(true);
     save({ sound: true });
-    window.dispatchEvent(new Event("ghost-burst"));
-    sound.playClip(sound.CLIPS.woo);
-    window.setTimeout(() => sound.playClip(sound.CLIPS.laugh, 0.8), 1100);
+    // just switches sound on (the Boo only comes on load, never from this button)
+    sound.play("tap");
   };
 
   return (

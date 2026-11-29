@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { COPY, type Copy, type Lang } from "@/lib/i18n";
 import { load, recordVisit, save, type StampRecord } from "@/lib/storage";
 import * as sound from "@/lib/sound";
+import { booThisLoad } from "@/lib/intro";
 
 export type ListenState = "idle" | "listening" | "heard";
 
@@ -102,7 +103,7 @@ export function OfficeProvider({ path, best, confident, today, children }: Props
         sound.enable();
         // Sound was blocked on load (browsers do this after a refresh): replay the
         // Boo blast with its sound on this first click instead.
-        if (!sound.hasGreeted()) window.dispatchEvent(new Event("ghost-burst"));
+        if (!sound.hasGreeted() && booThisLoad()) window.dispatchEvent(new Event("ghost-burst"));
         greet();
       };
       window.addEventListener("pointerdown", wake, true);
@@ -156,11 +157,8 @@ export function OfficeProvider({ path, best, confident, today, children }: Props
       sound.enable();
       setSoundOn(true);
       save({ sound: true });
-      // The first thing you hear: the ghosts burst out again with a "wooo"
-      // and a laugh (recorded CC0 clips).
-      window.dispatchEvent(new Event("ghost-burst"));
-      sound.playClip(sound.CLIPS.woo);
-      window.setTimeout(() => sound.playClip(sound.CLIPS.laugh, 0.8), 1100);
+      // just switches sound on (the Boo only comes on load, never from this button)
+      sound.play("tap");
       sound.startAmbient();
     }
   }, []);

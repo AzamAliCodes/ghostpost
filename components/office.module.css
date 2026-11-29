@@ -10,7 +10,7 @@
   grid-template-areas: "escape" "stage" "rack"; }
 @media (min-width: 60rem) {
   .layout { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); column-gap: 3rem; row-gap: 1.8rem;
-    grid-template-areas: "escape stage" "rack stage"; align-items: start; }
+    grid-template-areas: "escape stage" "rack stage"; grid-template-rows: auto 1fr; align-items: start; }
 }
 .layout > section:first-child { grid-area: escape; }
 .counterWrap { display: contents; }
@@ -20,8 +20,10 @@
 
 /* ---- escape bar, with the 404 stamp pinned to its corner ---- */
 .escape { position: relative; padding: 1.2rem 1.1rem 1.2rem; }
-.escape h1 { margin: 0 0 0.7rem; padding-right: 4.4rem; }
-@media (min-width: 60rem) { .escape { padding-right: 8.2rem; } .escape h1 { padding-right: 0; } }
+.escape h1 { margin: 0 0 0.7rem; }
+/* phones: an invisible float holds the stamp's corner, so the text wraps around it */
+.escape::before { content: ""; float: right; width: 4.6rem; height: 6rem; margin: -0.5rem -0.4rem 0.3rem 0.4rem; }
+@media (min-width: 60rem) { .escape { padding-right: 8.2rem; } .escape::before { content: none; } }
 .squiggle { position: relative; display: inline-block; white-space: nowrap; }
 .squiggle svg { position: absolute; left: -2%; bottom: -0.32em; width: 104%; height: 0.38em; color: var(--wax); overflow: visible; }
 .escape .explain { margin: 0 0 0.9rem; font-size: 1rem; }
@@ -116,7 +118,8 @@
   100% { opacity: 0; transform: translate(calc(var(--bx) * 1.15), calc(var(--by) - 45vmin)) scale(calc(var(--bs) * 0.8)) rotate(calc(var(--br) * -1)); }
 }
 .boo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 700 clamp(2.6rem, 9vmin, 5rem)/1 var(--font-head);
-  color: #542430; opacity: 0; animation: boo 1.4s cubic-bezier(.3, 1.6, .5, 1) 0.15s both; }
+  color: #542430; -webkit-text-stroke: 5px #fff2cf; paint-order: stroke fill;
+  filter: drop-shadow(3px 4px 0 rgba(84, 36, 48, 0.35)); opacity: 0; animation: boo 1.4s cubic-bezier(.3, 1.6, .5, 1) 0.15s both; }
 @keyframes boo { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); } 35% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
   70% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -60%) scale(0.9); } }
 .ghostWrap { animation: arrive 0.55s cubic-bezier(.3, 1.5, .5, 1) 0.6s both; }
@@ -263,7 +266,7 @@
 @media (prefers-reduced-motion: reduce) { .codeIntro { display: none; } }
 
 /* ---- Save: preview pop-up ---- */
-.saveDialog { width: min(44rem, calc(100% - 1.5rem)); padding: 0; border: 1.6px dashed var(--dash);
+.saveDialog { width: min(44rem, calc(100% - 1.5rem)); padding: 0; overflow: visible; border: 1.6px dashed var(--dash);
   border-radius: 20px 6.4px; background: var(--paper); color: var(--ink); box-shadow: 6px 6px 0 var(--wax); }
 .saveDialog::backdrop { background: rgba(84, 36, 48, 0.55); }
 .saveInner { padding: 1.2rem; display: grid; gap: 1rem; }
@@ -283,3 +286,26 @@
 :global(html[data-calm]) .ghostWrap[data-talking] .ghostImg { animation: none; }
 .untyped { visibility: hidden; }
 .askHint { display: block; margin-top: 0.4rem; font: 500 0.78rem/1.35 var(--font-mono); opacity: 0.75; }
+
+/* Save: a little party of paper bits, stamps, letters and ghosts */
+.party { position: absolute; left: 50%; top: 45%; width: 0; height: 0; z-index: 5; pointer-events: none; }
+.bit { position: absolute; left: 0; top: 0; translate: -50% -50%; opacity: 0;
+  animation: pop 1.15s cubic-bezier(.15, .7, .3, 1) forwards; }
+.bitPaper { width: 9px; height: 14px; border-radius: 2px; }
+.bitStamp { width: 16px; height: 20px; background: var(--stamp-bg); border: 1.5px dashed var(--stamp-dash); box-shadow: 2px 2px 0 var(--stamp-shadow); }
+@keyframes pop {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.3) rotate(0); }
+  12% { opacity: 1; }
+  70% { opacity: 1; transform: translate(var(--x), var(--y)) scale(1) rotate(var(--r)); }
+  100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 60px)) scale(0.9) rotate(var(--r)); }
+}
+@media (prefers-reduced-motion: reduce) { .party { display: none; } }
+
+/* Ask the ghost: a dotted border that glows up and down until it's clicked */
+.lanternBtn[data-nudge] { outline: 2px dotted #542430; outline-offset: 5px; animation: askGlow 1.6s ease-in-out infinite; }
+@keyframes askGlow {
+  0%, 100% { outline-color: rgba(84, 36, 48, 0.25); box-shadow: 0 0 0 0 rgba(242, 140, 40, 0); }
+  50% { outline-color: rgba(84, 36, 48, 0.95); box-shadow: 0 0 16px 4px rgba(242, 140, 40, 0.5); }
+}
+@media (prefers-reduced-motion: reduce) { .lanternBtn[data-nudge] { animation: none; outline-color: rgba(84, 36, 48, 0.7); } }
+:global(html[data-calm]) .lanternBtn[data-nudge] { animation: none; }
