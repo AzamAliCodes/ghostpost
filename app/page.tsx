@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SitePage } from "@/components/SitePage";
+import { WallSounds } from "@/components/WallSounds";
 import { GHOSTS } from "@/lib/ghosts";
 import { STATUSES } from "@/lib/statuses";
 import s from "@/components/site.module.css";
@@ -36,6 +37,7 @@ export default function Home() {
           );
         })}
       </ul>
+      <WallSounds wallId="stamps" />
       <section id="about" className={s.about}>
         <h2>About</h2>
         <p className="copy">We look after the ghosts that broken links leave behind, and help them get home. Open all day, every day. Found a ghost we missed? Tell us.</p>

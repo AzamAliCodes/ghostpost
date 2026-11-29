@@ -38,7 +38,7 @@ export const STAMP_ADDRESSES: [string, number][] = [
   ["/letetrs", 5],
   ["/blgo", 6],
   ["/hello-world", 7],
-  ["/404", 6], // the 404 stamp on the home page
+  ["/404", 0], // the 404 stamp on the home page (the lantern ghost, same as every 404)
 ];
 
 /** The ghost for a broken link: its stamp ghost if it has one, otherwise the default (the /home.html ghost). */

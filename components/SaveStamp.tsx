@@ -24,7 +24,7 @@ export function SaveStamp({
   const [card, setCard] = useState<{ url: string; name: string } | null>(null);
 
   const open = async () => {
-    sound.play("tap");
+    sound.play("rustle");
     dlg.current?.showModal();
     if (card) return;
     const slug = path.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").slice(0, 40) || "lost";
@@ -58,7 +58,10 @@ export function SaveStamp({
         aria-labelledby="save-title"
         lang={lang}
         onClick={(e) => {
-          if (e.target === dlg.current) dlg.current?.close(); // click outside the card closes it
+          if (e.target === dlg.current) {
+            sound.play("flip");
+            dlg.current?.close(); // click outside the card closes it
+          }
         }}
       >
         <div className={s.saveInner}>
@@ -79,12 +82,12 @@ export function SaveStamp({
               aria-disabled={!card || undefined}
               onClick={(e) => {
                 if (!card) e.preventDefault();
-                else sound.play("chime");
+                else sound.play("stamp");
               }}
             >
               {hi ? "डाउनलोड करें" : "Download"}
             </a>
-            <button type="button" className="button" onClick={() => dlg.current?.close()} autoFocus>
+            <button type="button" className="button" onClick={() => { sound.play("flip"); dlg.current?.close(); }} autoFocus>
               {hi ? "बंद करें" : "Close"}
             </button>
           </div>

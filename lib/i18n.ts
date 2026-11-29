@@ -23,6 +23,7 @@ export type Copy = {
   greet: [string, string, string];
   listen: string;
   listenAgain: string;
+  askHint: (code: number) => string;
   whisper: (place: string) => string;
   srWhisper: (place: string) => string;
   guessHigh: Split;
@@ -71,6 +72,7 @@ const en: Copy = {
   ],
   listen: "Ask the ghost",
   listenAgain: "Ask again",
+  askHint: (c) => `Tap “Ask the ghost” below and I’ll tell you what ${c} means.`,
   whisper: (p) => `…I think it went to ${p}…`,
   srWhisper: (p) => `The ghost thinks it went to ${p}.`,
   guessHigh: { before: "I'm pretty sure it went to ", after: ". Shall we go?" },
@@ -118,6 +120,7 @@ const hi: Copy = {
   ],
   listen: "भूत से पूछिए",
   listenAgain: "फिर से पूछिए",
+  askHint: (c) => `नीचे “भूत से पूछिए” दबाइए, मैं बताऊँगा कि ${c} का मतलब क्या है।`,
   whisper: (p) => `…मुझे लगता है वह ${p} पर गया…`,
   srWhisper: (p) => `भूत को लगता है वह ${p} पर गया।`,
   guessHigh: { before: "मुझे पूरा यकीन है वह ", after: " पर गया। चलें?" },

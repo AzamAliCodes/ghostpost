@@ -1,11 +1,13 @@
 import { afterIntro } from "./intro";
-// Every sound in the office, synthesised with Web Audio. No audio files.
+// Every sound in the office: paper and stamp sounds are short CC0 recordings
+// (public/sounds/paper-*.mp3); the rest is synthesised with Web Audio.
 // Silent until enable() is called from a click or key press.
 // Master gain 0.7; one sound per channel with a 40 ms minimum gap.
 
 export type SoundName =
   | "bell" | "plink" | "sea" | "tick" | "slide" | "thunk" | "tap" | "blips"
-  | "drawer" | "page" | "chime" | "postmaster" | "crackle" | "ghost" | "laugh";
+  | "drawer" | "page" | "chime" | "postmaster" | "crackle" | "ghost" | "laugh"
+  | "stamp" | "postmark" | "crumple" | "flip" | "envelope" | "rustle" | "thump";
 
 let ctx: AudioContext | null = null;
 let out: GainNode | null = null;
@@ -102,7 +104,7 @@ function swell(t: number, dur: number, level: number, cutoff: number, rate: numb
   return { s, lfo, g, lfoNode: lfo };
 }
 
-const SOUNDS: Record<SoundName, (t: number, arg: number) => void> = {
+const SOUNDS: Partial<Record<SoundName, (t: number, arg: number) => void>> = {
   bell: (t) => { tone("triangle", 1320, t, 0.6, db(-14)); tone("triangle", 1980, t, 0.6, db(-20)); },
   plink: (t, i) => tone("sine", NOTES[i % 3], t, 0.18, db(-22)),
   sea: (t) => { swell(t, calm ? 1.2 : 2.5, db(-16), 700, 0.25); },
@@ -171,6 +173,8 @@ export function enable() {
   }
   void ctx.resume();
   on = true;
+  // fetch and decode every recording now, so none of them arrives late
+  for (const url of [...new Set(Object.values(PAPER).map((p) => p!.url)), CLIPS.woo, CLIPS.laugh]) void loadClip(url);
 }
 
 export function mute() {
@@ -209,7 +213,32 @@ function run(name: SoundName, arg: number) {
   const prev = last[name] ?? -1;
   if (now - prev < 0.04) return;
   last[name] = now;
-  SOUNDS[name](now + 0.01, arg);
+  const paper = PAPER[name];
+  if (paper) playClip(paper.url, paper.vol, { rate: paper.rate, gap: paper.gap });
+  else SOUNDS[name]?.(now + 0.01, arg);
+}
+
+// ---- paper and stamp sounds (recorded, CC0; see README credits) ----
+// Every action in the office is a paper action, so these replace the old synth
+// clicks at the source: tap, page, slide and thunk now sound like paper too.
+const P = (f: string) => `/sounds/paper-${f}.mp3`;
+const PAPER: Partial<Record<SoundName, { url: string; vol: number; rate?: number; gap?: number }>> = {
+  stamp: { url: P("stamp"), vol: 0.9 }, // a rubber stamp hitting paper
+  postmark: { url: P("stamp"), vol: 0.6, rate: 1.25 }, // the same, lighter and quicker
+  thump: { url: P("thump"), vol: 0.7 }, // something landing (download)
+  crumple: { url: P("crumple"), vol: 0.55 }, // start over
+  flip: { url: P("flip"), vol: 0.45, gap: 0.12 }, // turning a stamp or a page
+  page: { url: P("flip"), vol: 0.6 }, // language switch
+  tap: { url: P("flip"), vol: 0.4 }, // a small paper touch
+  rustle: { url: P("rustle"), vol: 0.5 }, // opening the postcard
+  slide: { url: P("rustle"), vol: 0.4, gap: 0.15 }, // picking the ghost up
+  envelope: { url: P("envelope"), vol: 0.7 }, // into the mail slot
+  thunk: { url: P("envelope"), vol: 0.7 }, // the ghost lands in a cubby
+};
+
+/** Play only if the audio engine is already running (never late, never queued). */
+export function playNow(name: SoundName, arg = 0) {
+  if (on && ctx?.state === "running") run(name, arg);
 }
 
 // ---- ambient tidepool (sound on, not calm, tab visible) ----
@@ -248,13 +277,22 @@ function loadClip(url: string) {
   return clips[url];
 }
 
-/** Play a recorded clip once (only when sound is on). */
-export function playClip(url: string, volume = 0.9) {
+const clipLast: Record<string, number> = {};
+let vary = 0;
+
+/** Play a recorded clip once (only when sound is on). Repeats within `gap`
+ * seconds are skipped, and each play is pitched a little differently. */
+export function playClip(url: string, volume = 0.9, opts: { rate?: number; gap?: number } = {}) {
   if (!on || !ctx) return;
+  const now = ctx.currentTime;
+  if (now - (clipLast[url] ?? -9) < (opts.gap ?? 0.08)) return;
+  clipLast[url] = now;
+  const rate = (opts.rate ?? 1) * [1, 0.94, 1.06, 0.97, 1.03][vary++ % 5];
   void Promise.all([loadClip(url), ctx.state === "running" ? null : ctx.resume()]).then(([buf]) => {
     if (!buf || !ctx || !out || !on || ctx.state !== "running") return;
     const src = ctx.createBufferSource();
     src.buffer = buf;
+    src.playbackRate.value = rate;
     const g = ctx.createGain();
     g.gain.value = volume;
     src.connect(g).connect(out);

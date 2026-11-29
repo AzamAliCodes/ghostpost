@@ -53,7 +53,7 @@ export default async function CodePage({ params }: { params: Promise<{ code: str
         </header>
         <main id="main" className={s.layout}>
           <EscapeBar headline={title} explain={explain} stamp={<HeroStamp path={path} date={date} ghost={ghost} code={code} />} />
-          <Counter destinations={destinations} ghost={ghost} greeting={note} details={CODE_DETAILS[code] ?? `${code} ${name}: ${line}`} extra={<SaveStamp ghostSrc={ghost.src} code={code} headline={title} />} />
+          <Counter destinations={destinations} ghost={ghost} greeting={note} details={CODE_DETAILS[code] ?? `${code} ${name}: ${line}`} code={code} extra={<SaveStamp ghostSrc={ghost.src} code={code} headline={title} />} />
         </main>
       </div>
       <CodeIntro code={code} label={label} />

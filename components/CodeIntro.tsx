@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { localPostmark } from "@/lib/dates";
 import { introDone, introShowing } from "@/lib/intro";
+import * as sound from "@/lib/sound";
 import s from "./office.module.css";
 
 // Status-code pages open with their stamp, big, on the peach background, and
@@ -30,18 +31,35 @@ export function CodeIntro({ code, label }: { code: number; label: string }) {
     const fade = layer.current
       ?.getAnimations()
       .find((a) => String((a as CSSAnimation).animationName ?? "").includes("introOut"));
-    if (fade) void fade.finished.then(finish, finish);
-    else finish();
+    // The Boo doesn't wait for the very end: it bursts out while the stamp is
+    // still floating away, so the two run into each other.
+    let early = 0;
+    if (fade) {
+      const end = Number(fade.effect?.getComputedTiming().endTime ?? 0);
+      const at = Number(fade.currentTime ?? end);
+      early = window.setTimeout(() => !cancelled && introDone(), Math.max(0, end - at - 450));
+      void fade.finished.then(finish, finish);
+    } else finish();
     const safety = window.setTimeout(finish, 4000);
     return () => {
       cancelled = true;
       window.clearTimeout(safety);
+      window.clearTimeout(early);
     };
   }, []);
 
   if (gone) return null;
   return (
-    <div ref={layer} className={s.codeIntro} aria-hidden="true">
+    <div
+      ref={layer}
+      className={s.codeIntro}
+      aria-hidden="true"
+      onAnimationStart={(e) => {
+        const n = e.animationName;
+        if (n.includes("slam")) sound.playNow(e.target === e.currentTarget ? "flip" : (e.target as Element).tagName === "svg" ? "postmark" : "stamp");
+        else if (n.includes("introOut")) sound.playNow("flip");
+      }}
+    >
       {/* the stamp and its postmark, on peach, like the 404 page's stamp */}
       <div className={s.codeIntroStamps}>
         <div className={s.codeIntroStamp}>

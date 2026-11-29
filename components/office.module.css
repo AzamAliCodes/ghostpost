@@ -4,7 +4,7 @@
 
 .topbar { display: flex; align-items: center; justify-content: space-between;
   gap: 1rem; min-height: 44px; }
-.soundBtn { padding: 0.45rem 0.7rem; flex: none; }
+.soundBtn { padding: 0.45rem; flex: none; min-width: 44px; min-height: 44px; justify-content: center; }
 
 .layout { display: grid; gap: 1.6rem; margin-top: 0.6rem;
   grid-template-areas: "escape" "stage" "rack"; }
@@ -282,3 +282,4 @@
 @media (prefers-reduced-motion: reduce) { .ghostWrap[data-talking] .ghostImg, .caret { animation: none; } }
 :global(html[data-calm]) .ghostWrap[data-talking] .ghostImg { animation: none; }
 .untyped { visibility: hidden; }
+.askHint { display: block; margin-top: 0.4rem; font: 500 0.78rem/1.35 var(--font-mono); opacity: 0.75; }

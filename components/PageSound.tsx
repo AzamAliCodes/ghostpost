@@ -61,8 +61,8 @@ export function PageSound() {
   };
 
   return (
-    <button type="button" data-sound-toggle className={`button ${s.soundBtn}`} aria-pressed={on} onClick={toggle}>
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+    <button type="button" data-sound-toggle className={`button ${s.soundBtn}`} aria-pressed={on} onClick={toggle} aria-label={on ? "Sound: on" : "Sound: off"} title={on ? "Sound: on" : "Sound: off"}>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
         <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
         {on ? (
           <path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -70,7 +70,6 @@ export function PageSound() {
           <path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
         )}
       </svg>
-      <span className={s.soundText}>{on ? "Sound: on" : "Sound: off"}</span>
     </button>
   );
 }

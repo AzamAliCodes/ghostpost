@@ -26,6 +26,7 @@ export function Counter({
   extra,
   greeting,
   details,
+  code,
 }: {
   destinations: Destination[];
   ghost: Ghost;
@@ -34,6 +35,8 @@ export function Counter({
   greeting?: string;
   /** On status-code pages, Ask the ghost explains the code instead of guessing a room. */
   details?: string;
+  /** The status code (shown in the hint to ask the ghost). */
+  code?: number;
 }) {
   const router = useRouter();
   const { t, lang, path, best, visit, listen, setListen, still, soundOn } = useOffice();
@@ -152,7 +155,7 @@ export function Counter({
     setOver(null);
     setSelected(0);
     setAnnounce(t.srReset);
-    sound.play("slide");
+    sound.play("crumple");
   }, [t]);
 
   const deliver = useCallback(
@@ -309,7 +312,10 @@ export function Counter({
                 )}
               </>
             ) : (
-              greeting ?? t.greet[Math.min(visit, 3) - 1]
+              <>
+                {greeting ?? t.greet[Math.min(visit, 3) - 1]}
+                {details && code !== undefined && <span className={s.askHint}>{t.askHint(code)}</span>}
+              </>
             )}
           </p>
         </div>

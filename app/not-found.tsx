@@ -56,7 +56,7 @@ export default async function NotFound() {
         </header>
         <main id="main" className={s.layout}>
           <EscapeBar stamp={<HeroStamp path={path} date={date.postmark} ghost={ghost} />} />
-          <Counter destinations={destinations} ghost={ghost} details={CODE_DETAILS[404]} extra={<SaveStamp ghostSrc={ghost.src} />} />
+          <Counter destinations={destinations} ghost={ghost} details={CODE_DETAILS[404]} code={404} extra={<SaveStamp ghostSrc={ghost.src} />} />
         </main>
         <GhostBurst />
       </div>
