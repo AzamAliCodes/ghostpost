@@ -6,20 +6,20 @@ When a page moves, it sometimes leaves a ghost behind. A broken link is where yo
 
 ![The office at 1440px](docs/office-1440.png)
 
-| 360px |
-| --- |
-| ![The office at 360px](docs/office-360.png) |
+| 360px | A status-code page (/418) |
+| --- | --- |
+| ![The office at 360px](docs/office-360.png) | ![The 418 page](docs/status-418.png) |
 
 ## What happens on a missing page
 
 - **The way home comes first.** A plain explanation ("Nothing lives at /your/path anymore…"), a **Take me home** link sit at the top from the first paint. They work with JavaScript off and in a fresh tab with no history.
 - **A burst of ghosts.** When you open the site (a fresh visit or a refresh), every ghost pops out of the middle with a big "Boo!" and floats away; on a status-code page it comes right after the stamp intro. On Home it only comes when you open the site; every error page (the 404 and each status-code page) gets its Boo each time it opens. The sound button only switches sound on or off; it never replays the Boo. Skipped with reduced motion.
-- **One ghost per address.** Any broken link meets the lantern ghost by default. The eight addresses on the Stamps page each have their own ghost, and opening one shows that same ghost on the page and on its stamp. Every real page and letter has its own ghost too.
+- **One ghost per address.** Any broken link meets the lantern ghost. Every real HTTP status code (/200 … /511) has its own page, ghost, stamp and postmark, and the stamp wall on Home shows ten of them.
 - **A 404 stamp is pinned to the card,** with a round postmark that prints your path and today's date. It swings when you hover it.
-- **The ghost** floats on the page, leans toward your cursor and wiggles when you poke it. Its greeting changes on your 2nd and 3rd visit, and on the 3rd it gives you a Junior Postmaster stamp.
+- **The ghost** floats on the page, leans toward your cursor and wiggles when you poke it. Its greeting changes on your 2nd and 3rd visit.
 - **Ask the ghost.** The ghost tells you what the code means (404, 410, 503 …): the answer types into its chat bubble while the ghost says it out loud, in English or Hindi, in a small childish voice. The Home box lights up. Its voice lines are pre-made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (open source, Apache-2.0), pitched up a little, and shipped as small mp3s in `public/voice/` (no AI model runs in the browser).
 - **Send the ghost home.** Drag the ghost into one of three labelled boxes, or use the arrow keys and Enter, or the button. It flies into the cubby and you land on the real page.
-- **Save** (memory-card button) downloads a 1200×630 PNG postcard of your postmarked stamp and its ghost. Language (EN · हि) and sound sit in the top corner.
+- **Save** (memory-card button) opens a preview of a 1200×630 postcard of your stamp, postmark and ghost, with a little burst of stamps and letters; **Download** saves it as a PNG. Language (EN · हि) and sound sit in the top corner.
 
 ## Run it
 
@@ -68,7 +68,7 @@ Similarity uses optimal string alignment, so a swapped pair of letters costs one
 
 - Skip link, landmarks, one `h1`, and a logical Tab order: skip link, language, sound, Take me home, the ghost (poke), Ask the ghost, the boxes, Send, Save.
 - The boxes are a radio group (arrow keys move, Enter sends), and dragging the ghost is never the only way. "Start over" and Escape bring the ghost back.
-- `aria-live` announces the ghost's guess and the delivery. The ghost image has alt text, and decorative SVGs are hidden from screen readers.
+- `aria-live` announces the ghost's answer and the delivery. The ghost image has alt text, and decorative SVGs are hidden from screen readers.
 - Body text is ink `#542430` on paper `#fff2cf` (11.28:1).
 - The focus ring is a 2.4px ink outline, and touch targets are at least 44px.
 - `prefers-reduced-motion` and reduced motion stops the opening burst, float, wiggle and drift, and the ghost goes home without flying.
