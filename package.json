@@ -1,0 +1,22 @@
+{
+  "name": "return-to-shell",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Return to Shell: a Cute-world 404 for the haX.baby 404 Hackathon",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2"
+  }
+}
