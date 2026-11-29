@@ -1,0 +1,193 @@
+// Every sound in the office, synthesised with Web Audio. No audio files.
+// Silent until enable() is called from a click or key press.
+// Master gain 0.35; one sound per channel with a 40 ms minimum gap.
+
+export type SoundName =
+  | "bell" | "plink" | "sea" | "tick" | "slide" | "thunk" | "tap" | "blips"
+  | "drawer" | "page" | "chime" | "postmaster" | "crackle" | "ghost";
+
+let ctx: AudioContext | null = null;
+let out: GainNode | null = null;
+let on = false;
+let calm = false;
+const last: Partial<Record<SoundName, number>> = {};
+const db = (d: number) => Math.pow(10, d / 20);
+const buffers: Record<string, AudioBuffer> = {};
+
+function buf(kind: "white" | "brown") {
+  if (buffers[kind]) return buffers[kind];
+  const c = ctx!;
+  const b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
+  const d = b.getChannelData(0);
+  // Deterministic noise (xorshift), so nothing random is involved.
+  let x = 2463534242, l = 0;
+  for (let i = 0; i < d.length; i++) {
+    x ^= x << 13; x ^= x >>> 17; x ^= x << 5;
+    const w = ((x >>> 0) / 4294967296) * 2 - 1;
+    d[i] = kind === "white" ? w : (l = (l + 0.02 * w) / 1.02) * 3.5;
+  }
+  return (buffers[kind] = b);
+}
+
+function gainAt(t: number, attack: number, peak: number, decay: number, dest: AudioNode = out!) {
+  const g = ctx!.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
+  g.connect(dest);
+  return g;
+}
+
+function tone(type: OscillatorType, f0: number, t: number, dur: number, level: number, f1 = f0, attack = 0.005) {
+  const o = ctx!.createOscillator();
+  o.type = type;
+  o.frequency.setValueAtTime(f0, t);
+  if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  o.connect(gainAt(t, attack, level, dur));
+  o.start(t);
+  o.stop(t + attack + dur + 0.05);
+}
+
+function noise(t: number, dur: number, level: number, type: BiquadFilterType, f0: number, f1 = f0, kind: "white" | "brown" = "white", attack = 0.003) {
+  const s = ctx!.createBufferSource();
+  s.buffer = buf(kind);
+  const f = ctx!.createBiquadFilter();
+  f.type = type;
+  f.frequency.setValueAtTime(f0, t);
+  if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  s.connect(f);
+  f.connect(gainAt(t, attack, level, dur));
+  s.start(t, (t * 7.3) % 1);
+  s.stop(t + attack + dur + 0.05);
+  return s;
+}
+
+const NOTES = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568, 2093];
+
+// The sea inside a shell: brown noise, 700 Hz low-pass, swelled by an LFO.
+function swell(t: number, dur: number, level: number, cutoff: number, rate: number) {
+  const c = ctx!;
+  const s = c.createBufferSource();
+  s.buffer = buf("brown");
+  s.loop = true;
+  const f = c.createBiquadFilter();
+  f.type = "lowpass";
+  f.frequency.value = cutoff;
+  const g = c.createGain();
+  g.gain.value = level * 0.6;
+  const lfo = c.createOscillator();
+  const depth = c.createGain();
+  lfo.frequency.value = rate;
+  depth.gain.value = level * 0.4;
+  lfo.connect(depth).connect(g.gain);
+  let fade: GainNode;
+  if (isFinite(dur)) {
+    fade = gainAt(t, Math.min(0.6, dur / 3), 1, dur);
+  } else {
+    fade = c.createGain();
+    fade.gain.setValueAtTime(0.0001, t);
+    fade.gain.exponentialRampToValueAtTime(1, t + 3);
+    fade.connect(out!);
+  }
+  s.connect(f).connect(g).connect(fade);
+  s.start(t);
+  lfo.start(t);
+  if (isFinite(dur)) { s.stop(t + dur + 1); lfo.stop(t + dur + 1); }
+  return { s, lfo, g, lfoNode: lfo };
+}
+
+const SOUNDS: Record<SoundName, (t: number, arg: number) => void> = {
+  bell: (t) => { tone("triangle", 1320, t, 0.6, db(-14)); tone("triangle", 1980, t, 0.6, db(-20)); },
+  plink: (t, i) => tone("sine", NOTES[i % 3], t, 0.18, db(-22)),
+  sea: (t) => { swell(t, calm ? 1.2 : 2.5, db(-16), 700, 0.25); },
+  tick: (t) => { noise(t, 0.008, db(-26), "bandpass", 3000); },
+  slide: (t) => { noise(t, 0.2, db(-20), "bandpass", 1200, 2400); },
+  thunk: (t) => { tone("sine", 110, t, 0.12, db(-12), 55); noise(t, 0.01, db(-18), "highpass", 1500); },
+  tap: (t) => { noise(t, 0.03, db(-18), "lowpass", 900); },
+  blips: (t, n) => { for (let i = 0; i < n; i++) tone("sine", 420, t + i * 0.09, 0.06, db(-24), 840); },
+  drawer: (t) => { noise(t, 0.25, db(-18), "lowpass", 500, 300, "brown", 0.04); tone("sine", 90, t + 0.25, 0.12, db(-18)); },
+  page: (t) => { noise(t, 0.15, db(-20), "bandpass", 2000, 4000); },
+  chime: (t) => { [3, 4, 5].forEach((n, i) => tone("triangle", NOTES[n], t + i * 0.08, 0.35, db(-18))); },
+  postmaster: (t) => {
+    [3, 4, 5, 6].forEach((n, i) => tone("triangle", NOTES[n], t + i * 0.09, 0.4, db(-16)));
+    noise(t + 0.55, 0.03, db(-18), "lowpass", 900);
+  },
+  crackle: (t) => { [0, 0.03, 0.07, 0.08, 0.14, 0.19, 0.2, 0.26].forEach((d, i) => noise(t + d, 0.012, db(-18 - (i % 3) * 3), "bandpass", 2400 + i * 300)); },
+  // A soft, friendly "ooo": a sine glide with a little vibrato. Never a scare.
+  ghost: (t) => {
+    const c = ctx!;
+    const o = c.createOscillator();
+    o.frequency.setValueAtTime(300, t);
+    o.frequency.exponentialRampToValueAtTime(450, t + 0.5);
+    o.frequency.exponentialRampToValueAtTime(380, t + 0.9);
+    const vib = c.createOscillator();
+    const depth = c.createGain();
+    vib.frequency.value = 6;
+    depth.gain.value = 6;
+    vib.connect(depth).connect(o.frequency);
+    o.connect(gainAt(t, 0.15, db(-24), 0.8));
+    o.start(t); vib.start(t);
+    o.stop(t + 1.1); vib.stop(t + 1.1);
+  },
+};
+
+/** Call from a click or key press. */
+export function enable() {
+  if (!ctx) {
+    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return;
+    ctx = new AC();
+    out = ctx.createGain();
+    out.gain.value = 0.35;
+    out.connect(ctx.destination);
+  }
+  void ctx.resume();
+  on = true;
+}
+
+export function mute() {
+  on = false;
+  stopAmbient();
+  void ctx?.suspend();
+}
+
+export const isOn = () => on;
+
+export function setCalm(v: boolean) {
+  calm = v;
+  if (calm) stopAmbient();
+}
+
+export function play(name: SoundName, arg = 0) {
+  if (!on || !ctx || ctx.state !== "running") return;
+  const now = ctx.currentTime;
+  const prev = last[name] ?? -1;
+  if (now - prev < 0.04) return;
+  last[name] = now;
+  SOUNDS[name](now + 0.01, arg);
+}
+
+// ---- ambient tidepool (sound on, not calm, tab visible) ----
+let amb: { stop: () => void } | null = null;
+
+export function startAmbient() {
+  if (!on || !ctx || calm || amb) return;
+  const t = ctx.currentTime + 0.05;
+  const sea = swell(t, Infinity, db(-32), 400, 0.05);
+  const gaps = [6.5, 8.2, 7.1, 8.9, 6.2];
+  let i = 0;
+  let timer = 0;
+  const drip = () => {
+    if (!ctx) return;
+    tone("sine", 1400, ctx.currentTime + 0.01, 0.12, db(-30), 2200);
+    timer = window.setTimeout(drip, gaps[i++ % gaps.length] * 1000);
+  };
+  timer = window.setTimeout(drip, gaps[0] * 1000);
+  amb = { stop: () => { window.clearTimeout(timer); try { sea.s.stop(); sea.lfo.stop(); } catch { /* already stopped */ } } };
+}
+
+export function stopAmbient() {
+  amb?.stop();
+  amb = null;
+}
+

@@ -4,9 +4,10 @@
 
 .topbar { display: flex; align-items: center; justify-content: space-between;
   gap: 1rem; min-height: 44px; }
+.soundBtn { padding: 0.45rem 0.7rem; flex: none; }
 
 .layout { display: grid; gap: 1.6rem; margin-top: 0.5rem; }
-.left, .right { display: grid; gap: 1.6rem; align-content: start; min-width: 0; }
+.left, .right { display: grid; gap: 1.4rem; align-content: start; min-width: 0; }
 
 @media (min-width: 60rem) {
   .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 2.4rem; }
@@ -40,11 +41,12 @@
 .searchRow input { flex: 1; min-width: 0; min-height: 44px; font: 400 0.9rem/1.2 var(--font-mono);
   color: var(--ink); background: var(--bar-bg); border: 0.8px solid var(--ink);
   border-radius: 4px; padding: 0.4rem 0.6rem; }
-.searchRow input::placeholder { color: var(--dash); }
+.searchRow input::placeholder { color: var(--dash); opacity: 1; }
 
 /* ---- hero stamp ---- */
-.hero { display: grid; justify-items: center; padding: 1.2rem 0 0.4rem; }
-.stampWrap { position: relative; width: min(100%, 19rem);
+.listen { position: relative; display: grid; justify-items: center; gap: 0.9rem; }
+.hero { display: grid; justify-items: center; padding: 1.4rem 0 0.2rem; margin: 0; width: 100%; }
+.stampWrap { position: relative; width: min(calc(100% - 2.2rem), 19rem);
   filter: drop-shadow(4px 4px 0 var(--stamp-shadow)); transform: rotate(-7deg); }
 .stampEdge {
   --r: 6px; --s: 2px;
@@ -59,38 +61,90 @@
 }
 .stampFrame { border: 1.6px dashed var(--stamp-dash); padding: 0.7rem 0.8rem 0.75rem;
   display: grid; gap: 0.2rem; }
-.stampTop { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+.stampTop { display: flex; justify-content: flex-start; align-items: baseline; gap: 0.7rem; }
 .denomination { font: 700 2.6rem/1 var(--font-head); letter-spacing: -0.01em; }
-.stampShell { width: 100%; aspect-ratio: 1; display: block; margin: -0.4rem 0 -0.5rem; }
+.serial { font: 500 0.68rem/1 var(--font-mono); }
+.stampShellBox { margin: -0.4rem 0 -0.5rem; }
+.stampShell { width: 100%; aspect-ratio: 1; display: block;
+  transition: transform 0.5s cubic-bezier(.3, 1.4, .5, 1); transform-origin: 50% 60%; }
 .stampName { font: 500 0.72rem/1.3 var(--font-mono); text-align: center; }
 .stampFoot { text-align: center; border-top: 0.8px solid var(--bar-line); padding-top: 0.4rem; }
 
-.postmark { position: absolute; width: 8.2rem; height: auto; top: -1.6rem; right: -2.2rem;
-  transform: rotate(14deg); pointer-events: none; }
-@media (max-width: 26rem) { .postmark { width: 6.4rem; right: -1rem; top: -2.4rem; } }
+.postmark { position: absolute; width: 8.2rem; height: auto; top: -1.8rem; right: -2.4rem;
+  transform: rotate(14deg); pointer-events: none; color: #542430; }
+@media (max-width: 26rem) { .postmark { width: 6.6rem; right: -1.4rem; top: -2.2rem; } }
+
+/* hold the shell to your ear */
+.ear { position: absolute; width: 2.6rem; top: 42%; right: max(0rem, calc(50% - 12.6rem));
+  opacity: 0; transform: translateX(14px) rotate(8deg);
+  transition: opacity 0.3s, transform 0.4s ease-out; pointer-events: none; }
+.listen[data-listen="listening"] .ear,
+.listen[data-listen="heard"] .ear { opacity: 1; transform: none; }
+.listen[data-listen="listening"] .stampShell { transform: rotate(16deg) translateX(9%) scale(1.04); }
+.listen[data-listen="heard"] .stampShell { transform: rotate(6deg) translateX(4%); }
+.listenRow { display: flex; justify-content: center; }
+.listenBtn { background: var(--stamp-bg); color: #542430; border-color: #542430; font-size: 0.82rem; }
+.whisper { margin: 0; min-height: 2.5rem; max-width: 24rem; width: 100%; text-align: center;
+  font-size: 0.86rem; font-style: italic;
+  background: linear-gradient(var(--note-bg), var(--note-bg)), var(--paper); color: var(--ink); }
+.drift { display: inline-block; white-space: pre;
+  animation: drift 0.55s cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes drift {
+  from { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(0.4); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---- Inkwell ---- */
+.inkwell { display: grid; grid-template-columns: clamp(6.2rem, 22%, 8.4rem) minmax(0, 1fr); gap: 0.6rem; align-items: end; }
+.octo { transform-origin: 50% 90%; }
+.octoSvg { width: 100%; display: block; overflow: visible; }
+.octoBody { fill: #542430; stroke: var(--ink); }
+.octoLine { stroke: var(--ink); }
+.octoFillStroke { stroke: #542430; }
+.lean { animation: lean 0.7s ease-in-out; }
+@keyframes lean { 0%, 100% { transform: none; } 35% { transform: rotate(-5deg) translateY(-2px); } 70% { transform: rotate(2deg); } }
+.eyes { transform-box: fill-box; transform-origin: center; animation: blink 5.2s infinite; }
+@keyframes blink { 0%, 93%, 100% { transform: none; } 95.5% { transform: scaleY(0.1); } }
+.bubble { position: relative; background: var(--paper); border: 1.6px dashed var(--dash);
+  border-radius: 20px 6.4px; box-shadow: 4px 4px 0 var(--wax); padding: 0.8rem 0.95rem;
+  margin-bottom: 1.6rem; }
+.bubble::before { content: ""; position: absolute; left: -0.6rem; bottom: 1rem; width: 1rem; height: 1rem;
+  background: var(--paper); border-left: 1.6px dashed var(--dash); border-bottom: 1.6px dashed var(--dash);
+  transform: rotate(45deg); }
+.bubbleText { margin: 0; font-size: 1rem; }
+.postmaster { position: absolute; right: -0.4rem; bottom: -1.5rem; display: inline-flex; gap: 0.35rem;
+  align-items: center; background: var(--stamp-bg); color: #542430; border: 1.6px dashed var(--stamp-dash);
+  box-shadow: 3px 3px 0 var(--stamp-shadow); transform: rotate(-6deg);
+  font: 600 0.64rem/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.12em; padding: 0.4rem 0.55rem; }
 
 /* ---- counter: envelope + pool ---- */
 .counter { position: relative; }
-.counterTitle { margin: 0 0 0.8rem; }
+.poolTitle { margin: 1.3rem 0 0.2rem; }
+.hint { margin: 0; font: 400 0.82rem/1.4 var(--font-body); }
 
+.letterHandle { position: relative; z-index: 2; touch-action: pan-y; user-select: none;
+  -webkit-user-select: none; cursor: grab; }
+.dragging .letterHandle { cursor: grabbing; transition: none; }
+.dragging .letter { box-shadow: 10px 12px 0 var(--stamp-shadow); }
+.letterHandle:not([style]) { transition: transform 0.25s cubic-bezier(.3, 1.4, .5, 1); }
 .letter { position: relative; background: var(--paper); border: 1.6px dashed var(--dash);
   border-radius: 6.4px; box-shadow: 4px 4px 0 var(--stamp-shadow);
-  padding: 0.85rem 1rem 0.9rem; display: grid; gap: 0.3rem;
-  transition: transform 0.12s ease-out; }
+  padding: 0.85rem 1rem 0.9rem; display: grid; gap: 0.3rem; color: var(--ink);
+  transition: transform 0.12s ease-out, box-shadow 0.15s; }
 .letter::before { /* the envelope flap, a pencilled V */
   content: ""; position: absolute; inset: 0 0 auto 0; height: 2.4rem; pointer-events: none;
   background:
     linear-gradient(to bottom right, transparent 49%, var(--bar-line) 50%, transparent 52%) left / 50% 100% no-repeat,
     linear-gradient(to bottom left, transparent 49%, var(--bar-line) 50%, transparent 52%) right / 50% 100% no-repeat; }
 .letterTo { margin-top: 1.1rem; }
-.letterAddr { font: 600 1.05rem/1.3 var(--font-mono); overflow-wrap: anywhere; }
+.letterAddr { font: 600 1.05rem/1.3 var(--font-mono); overflow-wrap: anywhere; padding-right: 3rem; }
 .letterPath { font: 400 0.78rem/1.3 var(--font-mono); overflow-wrap: anywhere; }
 .letterFrom { font: 500 0.68rem/1.3 var(--font-mono); margin-top: 0.35rem; }
-.miniStamp { position: absolute; top: 0.6rem; right: 0.7rem; width: 2.6rem; height: 3rem;
+.miniStamp { position: absolute; top: 0.6rem; right: 0.7rem; width: 2.75rem; height: 3.1rem;
   background: var(--stamp-bg); border: 1.6px dashed var(--stamp-dash);
-  transform: rotate(6deg); display: grid; place-items: center;
+  transform: rotate(6deg); display: grid; place-items: center; touch-action: none;
   font: 700 0.85rem/1 var(--font-head); }
-.letterMark { position: absolute; right: 1.6rem; bottom: 0.4rem; width: 5.2rem;
+.letterMark { position: absolute; right: 1.6rem; bottom: 0.4rem; width: 5.2rem; color: #542430;
   transform: rotate(-12deg) scale(1.4); opacity: 0; pointer-events: none; }
 
 .delivering .letter { animation: thunk 0.12s ease-out; }
@@ -98,22 +152,22 @@
   transition: opacity 0.12s 0.1s, transform 0.12s 0.1s; }
 @keyframes thunk { 0% { transform: none; } 50% { transform: scale(1.03, 0.94); } 100% { transform: none; } }
 
-.pool { list-style: none; margin: 1.1rem 0 0; padding: 0; display: grid;
+.pool { list-style: none; margin: 0.8rem 0 0; padding: 0; display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
 .poolHome { grid-column: 1 / -1; }
 
-.shell { display: grid; justify-items: center; gap: 0.1rem; text-decoration: none;
+.shell { display: grid; justify-items: center; align-content: start; gap: 0.1rem; text-decoration: none;
   color: var(--ink); padding: 0.45rem 0.3rem 0.6rem; border-radius: 20px 6.4px;
-  border: 1.6px dashed transparent; min-height: 44px;
+  border: 1.6px dashed transparent; min-height: 44px; height: 100%;
   transition: transform 0.15s ease-out, border-color 0.15s; }
 .shell svg { width: 100%; max-width: 6.5rem; aspect-ratio: 1; display: block; }
 .shellTitle { font: 600 0.82rem/1.2 var(--font-mono); text-align: center;
-  text-underline-offset: 4px; }
+  text-underline-offset: 4px; overflow-wrap: anywhere; }
 .shellBlurb { font: 400 0.72rem/1.3 var(--font-body); text-align: center; }
 .best { font: 600 0.6rem/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: 0.14em;
   background: var(--ink); color: var(--paper); border-radius: 3px; padding: 0.12rem 0.4rem; }
 .shell:hover .shellTitle, .shell[aria-checked="true"] .shellTitle { text-decoration: underline; }
-.shell[aria-checked="true"] { transform: translateY(-6px); border-color: var(--dash);
+.shell[aria-checked="true"], .shell[data-over="true"] { transform: translateY(-6px); border-color: var(--dash);
   background: var(--paper); }
 .delivering .shell[data-target="true"] { animation: thunk 0.12s ease-out 0.05s; }
 
@@ -123,11 +177,116 @@
 .shellHome .shellBlurb { text-align: left; }
 
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin-top: 1rem; }
-.deliver { background: var(--stamp-bg); }
+.deliver { background: var(--stamp-bg); color: #542430; border-color: #542430; }
 .status { font: 500 0.82rem/1.3 var(--font-mono); }
 
+/* ---- counter drawer ---- */
+.drawerWrap { display: grid; gap: 0.9rem; margin-top: 0.4rem; }
+.drawerBtn { justify-self: start; }
+.chev { font-size: 0.7rem; }
+.drawer { background: var(--paper); border: 1.6px dashed var(--dash); border-radius: 6.4px 20px;
+  box-shadow: 6px 6px 0 var(--wax); padding: 1rem; animation: slide 0.25s ease-out; }
+.drawer[hidden] { display: none; }
+@keyframes slide { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+.drawerGrid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); align-items: start; }
+.drawerItem { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0; padding: 0; border: 0; min-width: 0; }
+.drawerItem legend { margin-bottom: 0.45rem; padding: 0; }
+.langs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.tile { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; cursor: pointer;
+  font: 500 0.8rem/1.2 var(--font-mono); border: 0.8px solid var(--bar-line); border-radius: 4px;
+  padding: 0.3rem 0.6rem; background: var(--bar-bg); }
+.tile input { accent-color: var(--ink); width: 1rem; height: 1rem; margin: 0; }
+.tile:has(input:checked) { border-color: var(--ink); }
+.tile:has(input:focus-visible) { outline: 2.4px solid var(--ink); outline-offset: 2px; }
+
+/* ---- stamp album ---- */
+.album { width: min(46rem, calc(100% - 1.5rem)); max-height: calc(100% - 2rem); padding: 0;
+  border: 1.6px dashed var(--dash); border-radius: 20px 6.4px; background: var(--paper);
+  color: var(--ink); box-shadow: 6px 6px 0 var(--wax); }
+.album::backdrop { background: rgba(84, 36, 48, 0.55); }
+.albumInner { padding: 1.2rem; }
+.albumHead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.8rem; margin-bottom: 1rem; }
+.albumHead h2 { margin: 0; }
+.albumGrid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
+.miniStampCard { display: grid; justify-items: center; gap: 0.2rem; background: var(--stamp-bg);
+  color: #542430; border: 1.6px dashed var(--stamp-dash); box-shadow: 4px 4px 0 var(--stamp-shadow);
+  padding: 0.5rem; }
+.miniStampCard:nth-child(odd) { transform: rotate(-3deg); }
+.miniStampCard:nth-child(even) { transform: rotate(2deg); }
+.miniDenom { font: 700 1.1rem/1 var(--font-head); justify-self: start; }
+.miniShell { width: 5.5rem; }
+.miniPath { font: 500 0.72rem/1.3 var(--font-mono); overflow-wrap: anywhere; text-align: center; }
+.miniDate { font: 400 0.66rem/1.2 var(--font-mono); }
+.postmasterCard { align-content: center; min-height: 9rem; }
+.postmasterCard .miniDenom { justify-self: center; font-size: 2.4rem; }
+
+.deadList { list-style: none; margin: 0.3rem 0; padding: 0; display: grid; gap: 0.7rem;
+  grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); }
+.deadLetter { position: relative; display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); column-gap: 0.6rem;
+  align-items: center; background: #fff2cf; color: #542430; border: 1.6px dashed #945564;
+  border-radius: 6.4px; padding: 0.55rem 0.7rem; transform: rotate(-1deg); }
+.deadLetter:nth-child(even) { transform: rotate(1.2deg); }
+.deadShell { width: 2.6rem; grid-row: span 2; }
+.deadAddr { font: 600 0.8rem/1.25 var(--font-mono); overflow-wrap: anywhere; }
+.deadPath { font: 400 0.7rem/1.25 var(--font-mono); overflow-wrap: anywhere; }
+.deadLetter .best { position: absolute; top: -0.55rem; right: 0.5rem; background: #542430; color: #fff2cf; }
+.guestTitle { margin: 0.8rem 0 0; }
+.tiles { display: grid; gap: 0.4rem; }
+.tileRow { display: flex; flex-wrap: wrap; gap: 0.35rem; border: 0; margin: 0; padding: 0; }
+.notes { margin: 0; padding-left: 1.1rem; font: 400 0.9rem/1.5 var(--font-body); }
+.restore { justify-self: start; margin-top: 0.5rem; background: var(--ink); color: var(--paper); }
+
+/* ---- calm tide and reduced motion ---- */
+:global(html[data-calm]) .eyes, :global(html[data-calm]) .lean, :global(html[data-calm]) .drift,
+:global(html[data-calm]) .drawer, :global(html[data-calm]) .delivering .letter,
+:global(html[data-calm]) .delivering .shell { animation: none; }
+:global(html[data-calm]) .stampShell, :global(html[data-calm]) .ear,
+:global(html[data-calm]) .shell, :global(html[data-calm]) .letterMark { transition: opacity 0.15s; }
+:global(html[data-calm]) .shell[aria-checked="true"] { transform: none; }
+
 @media (prefers-reduced-motion: reduce) {
-  .stampWrap, .letter, .shell, .letterMark { transition: opacity 0.15s !important; }
+  .eyes, .lean, .drift, .drawer, .delivering .letter, .delivering .shell { animation: none; }
+  .stampShell, .ear, .shell, .letterMark, .letterHandle:not([style]) { transition: opacity 0.15s !important; }
   .shell[aria-checked="true"] { transform: none; }
+  .listen[data-listen] .stampShell { transform: none; }
   .delivering .letterMark { transform: rotate(-12deg); }
 }
+
+
+/* ---- the tidepool the stamp sits in ---- */
+.stage { position: relative; width: 100%; display: grid; justify-items: center; isolation: isolate; }
+.stage > figure { position: relative; z-index: 1; }
+.scene { position: absolute; left: -1rem; right: -1rem; bottom: -0.6rem; width: calc(100% + 2rem); height: 62%;
+  z-index: 0; pointer-events: none; color: var(--ink); }
+.ripples path { animation: ripple 9s ease-in-out infinite alternate; }
+.ripples path:nth-child(2) { animation-duration: 12s; animation-direction: alternate-reverse; }
+.ripples path:nth-child(3) { animation-duration: 15s; }
+@keyframes ripple { from { transform: translateX(0); } to { transform: translateX(-26px); } }
+.kelp { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 6s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+
+/* the crab that moved */
+.crab { position: absolute; bottom: -3.4rem; z-index: 2; width: 3.8rem; pointer-events: none;
+  animation: 2.6s cubic-bezier(.4, 0, .3, 1) both; }
+.crabLeft { left: 2%; animation-name: walkInLeft; }
+.crabRight { right: 2%; animation-name: walkInRight; }
+.crabRight .crabShell, .crabRight .crabLegs { transform: scaleX(-1); }
+.crabShell { width: 100%; display: block; position: relative; }
+.crabLegs { position: absolute; left: 14%; bottom: 2%; width: 72%; animation: scuttle 0.18s steps(2) 12; }
+@keyframes walkInLeft { 0% { transform: translateX(-160%); opacity: 0; } 15% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes walkInRight { 0% { transform: translateX(160%); opacity: 0; } 15% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes scuttle { to { transform: translateY(-2px); } }
+.crabRight .crabLegs { animation-name: scuttleR; }
+@keyframes scuttleR { from { transform: scaleX(-1); } to { transform: scaleX(-1) translateY(-2px); } }
+
+:global(html[data-calm]) .crab { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ripples path, .kelp, .crab, .crabLegs { animation: none !important; }
+}
+.sparkles path { transform-box: fill-box; transform-origin: center; animation: twinkle 2.4s ease-in-out infinite; }
+.sparkles path:nth-child(2) { animation-delay: 0.8s; }
+.sparkles path:nth-child(3) { animation-delay: 1.6s; }
+@keyframes twinkle { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.55) rotate(20deg); } }
+@media (prefers-reduced-motion: reduce) { .sparkles path { animation: none !important; } }
+:global(html[data-calm]) .sparkles path { animation: none; }

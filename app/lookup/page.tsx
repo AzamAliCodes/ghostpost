@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SitePage } from "@/components/SitePage";
 import { rankRoutes } from "@/lib/match";
 import { ledger } from "@/lib/ledger";
+import s from "@/components/site.module.css";
 
 export const metadata: Metadata = { title: "Look up an address · Tidepool Forwarding Office" };
 
@@ -16,17 +17,19 @@ export default async function Lookup({ searchParams }: { searchParams: Promise<{
 
   return (
     <SitePage eyebrow="Address book" title="Look up an address">
-      <form action="/lookup" method="get" role="search" style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap", marginBottom: "1rem" }}>
-        <label htmlFor="q" className="tag" style={{ flexBasis: "100%" }}>Look up an address</label>
-        <input id="q" name="q" type="search" defaultValue={q} placeholder="letters, stamps, about…"
-          style={{ flex: 1, minWidth: 0, minHeight: 44, font: "400 0.9rem/1.2 var(--font-mono)", color: "var(--ink)", background: "var(--bar-bg)", border: "0.8px solid var(--ink)", borderRadius: 4, padding: "0.4rem 0.6rem" }} />
-        <button className="button" type="submit">Look up</button>
+      <form action="/lookup" method="get" role="search" className={s.lookupForm}>
+        <label htmlFor="q" className="tag">Look up an address</label>
+        <span className={s.lookupRow}>
+          <input id="q" name="q" type="search" defaultValue={q} placeholder="letters, stamps, about…" />
+          <button className="button" type="submit">Look up</button>
+        </span>
       </form>
-      {q && !found.length && <p className="note">Nobody by that name lives here. These are every address in town.</p>}
-      <ul className="copy" style={{ paddingLeft: "1.1rem" }}>
+      {q && !found.length && <p className="note">Nobody by that name lives here. Here is every address in town.</p>}
+      {q && found.length > 0 && <p className="note">Closest addresses to “{q}”, best first.</p>}
+      <ul className={s.letters}>
         {list.map((r) => (
-          <li key={r.href} style={{ margin: "0.4rem 0" }}>
-            <Link className="exit" href={r.href}>{r.title}</Link> <span>{r.blurb}</span>
+          <li key={r.href} className={s.letter}>
+            <Link className="exit" href={r.href}>{r.title}</Link> <span className="copy">· {r.blurb}</span>
           </li>
         ))}
       </ul>

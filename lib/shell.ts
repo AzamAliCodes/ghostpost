@@ -1,4 +1,4 @@
-import { seeded } from "./hash";
+import { fnv1a, seeded } from "./hash";
 
 // Grows a hermit-crab shell from a path. Same path, same shell.
 // A hash of the path seeds mulberry32, which picks the whorl count, taper
@@ -18,6 +18,8 @@ export type Whorl = { cx: number; cy: number; rx: number; ry: number; marks: Mar
 
 export type ShellSpec = {
   name: string;
+  /** Stamp serial number, also from the hash. */
+  serial: string;
   pattern: Pattern;
   whorlCount: number;
   base: string;
@@ -60,7 +62,9 @@ function bandArc(w: { cx: number; cy: number; rx: number; ry: number }, o: numbe
 }
 
 export function growShell(path: string): ShellSpec {
-  const rng = seeded(normalisePath(path));
+  const norm = normalisePath(path);
+  const rng = seeded(norm);
+  const serial = String((fnv1a(norm + "#serial") % 90000) + 10000);
 
   const whorlCount = rng.int(2, 5);
   const taper = rng.range(0.6, 0.78);
@@ -133,6 +137,7 @@ export function growShell(path: string): ShellSpec {
 
   return {
     name,
+    serial,
     pattern,
     whorlCount,
     base,

@@ -7,16 +7,18 @@ type Props = {
   /** Accessible name. Without it the SVG is decorative. */
   title?: string;
   className?: string;
+  /** Fixed pixel size (used by the Open Graph image renderer). */
+  size?: number;
 };
 
 // Pure SVG from a ShellSpec. Safe to render on the server (no hooks).
-export function Shell({ spec, occupied = false, title, className }: Props) {
+export function Shell({ spec, occupied = false, title, className, size }: Props) {
   const { stroke: sw, aperture: ap } = spec;
   const u = sw / 2.4; // one screen unit in shell units
   const a11y = title ? { role: "img" as const, "aria-label": title } : { "aria-hidden": true as const };
 
   return (
-    <svg viewBox="-100 -100 200 200" className={className} focusable="false" {...a11y}>
+    <svg viewBox="-100 -100 200 200" className={className} width={size} height={size} focusable="false" {...a11y}>
       <g transform={spec.transform} strokeLinejoin="round" strokeLinecap="round">
         <path d={spec.apex} fill={spec.base} stroke={PALETTE.ink} strokeWidth={sw} />
         {spec.whorls.map((w, i) => (

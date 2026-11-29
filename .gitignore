@@ -9,6 +9,12 @@ next-env.d.ts
 # Planning doc, kept private
 PRD-404.md
 
+# Other entrants' pages, for reference only. Never publish.
+ref/
+
+# Private submission notes
+SUBMISSION.md
+
 # AI tool notes and agent instructions, kept private
 AI_LOG.md
 AGENTS.md

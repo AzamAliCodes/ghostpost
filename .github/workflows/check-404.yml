@@ -33,8 +33,9 @@ jobs:
           check /about 200
           check /contact 200
           check /favicon.ico 200
-          # CSS and JS referenced from a nested missing path must still load.
-          for a in $(curl -s "$SITE/deep/lost/page" | grep -oE '"/_next/static/[^"]+\.(css|js)"' | tr -d '"' | sort -u); do
+          # CSS, JS and fonts referenced from a nested missing path must still load
+          # (CSS is inlined into the HTML, so the font URLs live in its <style> block).
+          for a in $(curl -s "$SITE/deep/lost/page" | grep -oE '/_next/static/[^"()]+\.(css|js|woff2)' | sort -u); do
             check "$a" 200
           done
           exit $fail

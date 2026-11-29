@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // A stray package-lock.json in a parent folder confuses workspace-root detection.
   turbopack: { root: __dirname },
+  // Inline the (small, ~5 KB gz) CSS into the HTML: one fewer round trip before
+  // first paint on slow connections.
+  experimental: { inlineCss: true },
 };
 
 export default nextConfig;
