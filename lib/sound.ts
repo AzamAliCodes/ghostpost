@@ -174,7 +174,8 @@ export function enable() {
   void ctx.resume();
   on = true;
   // fetch and decode every recording now, so none of them arrives late
-  for (const url of [...new Set(Object.values(PAPER).map((p) => p!.url)), CLIPS.woo, CLIPS.laugh]) void loadClip(url);
+  // fetch only the sounds this page said it uses (see want())
+  for (const url of wanted) void loadClip(url);
 }
 
 export function mute() {
@@ -218,7 +219,7 @@ function run(name: SoundName, arg: number) {
   if (now - prev < 0.04) return;
   last[name] = now;
   const paper = PAPER[name];
-  if (paper) playClip(paper.url, paper.vol, { rate: paper.rate, gap: paper.gap });
+  if (paper) playClip(paper.url, paper.vol, { rate: paper.rate, gap: paper.gap, late: 700 });
   else SOUNDS[name]?.(now + 0.01, arg);
 }
 
@@ -239,6 +240,22 @@ const PAPER: Partial<Record<SoundName, { url: string; vol: number; rate?: number
   envelope: { url: P("envelope"), vol: 0.7 }, // into the mail slot
   thunk: { url: P("envelope"), vol: 0.7 }, // the ghost lands in a cubby
 };
+
+// Each page says which recordings it uses; only those are fetched when sound
+// wakes up (anything else is fetched the first time it plays).
+const wanted = new Set<string>();
+/** Fetch these sounds once sound is on (a page calls this with what it plays). */
+export function want(names: SoundName[], boo = false) {
+  for (const n of names) {
+    const p = PAPER[n];
+    if (p) wanted.add(p.url);
+  }
+  if (boo) {
+    wanted.add(CLIPS.woo);
+    wanted.add(CLIPS.laugh);
+  }
+  if (ctx && on) for (const url of wanted) void loadClip(url);
+}
 
 /** Play only if the audio engine is already running (never late, never queued). */
 export function playNow(name: SoundName, arg = 0) {
@@ -286,7 +303,7 @@ let vary = 0;
 
 /** Play a recorded clip once (only when sound is on). Repeats within `gap`
  * seconds are skipped, and each play is pitched a little differently. */
-export function playClip(url: string, volume = 0.9, opts: { rate?: number; gap?: number } = {}) {
+export function playClip(url: string, volume = 0.9, opts: { rate?: number; gap?: number; late?: number } = {}) {
   if (!on || !ctx) return;
   if (ctx.state !== "running" && !inGesture()) return; // never queue (see play)
   const now = ctx.currentTime;
@@ -296,7 +313,8 @@ export function playClip(url: string, volume = 0.9, opts: { rate?: number; gap?:
   const asked = performance.now();
   void Promise.all([loadClip(url), ctx.state === "running" ? null : ctx.resume()]).then(([buf]) => {
     if (!buf || !ctx || !out || !on || ctx.state !== "running") return;
-    if (performance.now() - asked > 700) return; // arrived too late to match what it was for
+    // a short effect that arrives too late no longer matches what it was for
+    if (opts.late !== undefined && performance.now() - asked > opts.late) return;
     const src = ctx.createBufferSource();
     src.buffer = buf;
     src.playbackRate.value = rate;

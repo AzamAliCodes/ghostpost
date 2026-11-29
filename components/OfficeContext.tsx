@@ -80,6 +80,7 @@ export function OfficeProvider({ path, best, confident, today, children }: Props
     // key press (browsers and the hackathon rules both require that); that first
     // click plays the Boo. Muting is remembered.
     if (saved.sound !== false) {
+      sound.want(["stamp", "postmark", "flip", "page", "tap", "rustle", "slide", "envelope", "thunk", "crumple"], true);
       setSoundOn(true);
       soundOnRef.current = true;
       let greeted = false;

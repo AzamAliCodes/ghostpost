@@ -32,6 +32,10 @@ export function GhostBurst({ always = false }: { always?: boolean }) {
         // drops the first mount, so marking earlier would skip the blast)
         if (!live || (first && burstThisLoad)) return;
         if (first) burstThisLoad = true;
+        // The opening Boo is for arriving. If the visitor has already clicked or
+        // pressed a key (e.g. Ask the ghost during the stamp intro), don't pop it
+        // up over what they're doing.
+        if (first && typeof navigator !== "undefined" && "userActivation" in navigator && navigator.userActivation.hasBeenActive) return;
         setRun((r) => r + 1);
       });
     };

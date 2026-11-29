@@ -18,6 +18,7 @@ export function PageSound() {
     // Sound is on by default (silent until the first click); muting is remembered.
     const pref = load().sound;
     if (pref === false) return;
+    sound.want(["flip", "tap"], booThisLoad());
     setOn(true);
     onRef.current = true;
     // Play the Boo sound once per page load, not on every click between pages.
