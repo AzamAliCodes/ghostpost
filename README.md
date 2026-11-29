@@ -4,11 +4,13 @@ A 404 page for the haX.baby 404 Hackathon (Transmission #002), world **FILE 04-B
 
 When a page moves, it sometimes leaves a ghost behind. A broken link is where you meet it. At the **Ghost Post Office**, a ghost is waiting. Ask it where its page went, then send it home, and you go home with it.
 
-![The office at 1440px](docs/office-1440.png)
+![A broken link at 1440px: the ghost has just explained what 404 means](docs/office-1440.png)
+
+![Home: the stamp wall, one stamp per status code](docs/stamp-wall.png)
 
 | 360px | A status-code page (/418) |
 | --- | --- |
-| ![The office at 360px](docs/office-360.png) | ![The 418 page](docs/status-418.png) |
+| ![A broken link on a phone, after asking the ghost](docs/office-360.png) | ![The 418 page, after asking the ghost](docs/status-418.png) |
 
 ## What happens on a missing page
 
@@ -17,7 +19,7 @@ When a page moves, it sometimes leaves a ghost behind. A broken link is where yo
 - **One ghost per address.** Any broken link meets the lantern ghost. Every real HTTP status code (/200 … /511) has its own page, ghost, stamp and postmark, and the stamp wall on Home shows ten of them.
 - **A 404 stamp is pinned to the card,** with a round postmark that prints your path and today's date. It swings when you hover it.
 - **The ghost** floats on the page, leans toward your cursor and wiggles when you poke it. Its greeting changes on your 2nd and 3rd visit.
-- **Ask the ghost.** The ghost tells you what the code means (404, 410, 503 …): the answer types into its chat bubble while the ghost says it out loud, in English or Hindi, in a small childish voice. The Home box lights up. Its voice lines are pre-made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (open source, Apache-2.0), pitched up a little, and shipped as small mp3s in `public/voice/` (no AI model runs in the browser).
+- **Ask the ghost.** The ghost tells you what the code means (404, 410, 503 …): the answer types into its chat bubble while the ghost says it out loud, in English or Hindi, in a small childish voice. The Home box lights up. Its voice lines are pre-made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (open source, Apache-2.0), pitched up a little, and shipped as small mp3s in `public/voice/`.
 - **Send the ghost home.** Drag the ghost into one of three labelled boxes, or use the arrow keys and Enter, or the button. It flies into the cubby and you land on the real page.
 - **Save** (memory-card button) opens a preview of a 1200×630 postcard of your stamp, postmark and ghost, with a little burst of stamps and letters; **Download** saves it as a PNG. Language (EN · हि) and sound sit in the top corner.
 
@@ -108,7 +110,3 @@ public/sw.js    offline counter
 - [Next.js](https://nextjs.org) and [React](https://react.dev): MIT License.
 - [Manrope](https://fonts.google.com/specimen/Manrope) and [IBM Plex Mono](https://fonts.google.com/specimen/IBM+Plex+Mono): SIL Open Font License 1.1. Both are self-hosted through `next/font`. Georgia is a system font.
 - The design tokens (colours, borders, shadows, radii, type scale) follow the official haX.baby Cute world specimen. No content or layout from the official samples is used.
-
-## AI use
-
-<!-- Team: add the AI disclosure here. -->
