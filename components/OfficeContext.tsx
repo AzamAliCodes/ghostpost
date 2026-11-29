@@ -74,13 +74,27 @@ export function OfficeProvider({ path, best, confident, today, children }: Props
     // opening burst is not silently skipped. The OS reduced-motion setting still applies.
     if (saved.calm) save({ calm: false });
     if (saved.sound) {
-      // Remembered "on": show it, but stay silent until the visitor's first click or key.
+      // The visitor switched sound on before: greet them with the Boo sound on
+      // every load (refresh too). If the browser still blocks audio until a
+      // click, their first click anywhere plays it instead.
       setSoundOn(true);
+      let greeted = false;
+      const greet = () => {
+        if (greeted) return;
+        greeted = true;
+        sound.greetOnce();
+        sound.startAmbient();
+        if (saved.visits === 3) window.setTimeout(() => sound.play("postmaster"), 2400);
+      };
+      void sound.tryAutostart().then((ok) => {
+        if (ok) greet();
+      });
       const wake = () => {
         sound.enable();
-        sound.startAmbient();
-        if (saved.visits === 3) sound.play("postmaster");
-        else if (isNew) sound.play("chime");
+        // Sound was blocked on load (browsers do this after a refresh): replay the
+        // Boo blast with its sound on this first click instead.
+        if (!sound.hasGreeted()) window.dispatchEvent(new Event("ghost-burst"));
+        greet();
       };
       window.addEventListener("pointerdown", wake, { once: true, capture: true });
       window.addEventListener("keydown", wake, { once: true, capture: true });
@@ -131,9 +145,11 @@ export function OfficeProvider({ path, best, confident, today, children }: Props
       sound.enable();
       setSoundOn(true);
       save({ sound: true });
-      // The first thing you hear: the ghosts burst out again, laughing.
-      sound.play("laugh");
+      // The first thing you hear: the ghosts burst out again with a "wooo"
+      // and a laugh (recorded CC0 clips).
       window.dispatchEvent(new Event("ghost-burst"));
+      sound.playClip(sound.CLIPS.woo);
+      window.setTimeout(() => sound.playClip(sound.CLIPS.laugh, 0.8), 1100);
       sound.startAmbient();
     }
   }, []);

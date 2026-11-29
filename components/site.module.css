@@ -9,13 +9,26 @@
 .nav a[aria-current="page"] { text-decoration-thickness: 2px; font-weight: 600; }
 
 .main { position: relative; min-height: 12rem; }
-.main :global(.headline) { margin: 0.2rem 0 0.9rem; padding-right: 8rem; }
+.main :global(.headline) { margin: 0; }
+.titleRow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; margin: 0.2rem 0 0.9rem; padding-right: 8rem; }
+.topRow { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.statusStamp { display: inline-flex; align-items: baseline; gap: 0.3rem; background: var(--stamp-bg); color: #542430;
+  border: 1.6px dashed var(--stamp-dash); box-shadow: 3px 3px 0 var(--stamp-shadow); transform: rotate(-4deg);
+  padding: 0.2rem 0.5rem; }
+.statusCode { font: 700 1.05rem/1 var(--font-head); }
+.statusLabel { font: 600 0.62rem/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; }
 .main :global(.copy) { margin: 0 0 1rem; font-size: 1.02rem; max-width: 34rem; }
 .main h2 { font: 700 1.15rem/1.2 var(--font-head); margin: 0 0 0.3rem; }
-.pageGhost { position: absolute; top: -2.2rem; right: 1rem; width: 7.5rem; height: auto;
-  transform: rotate(6deg); animation: bob 4s ease-in-out infinite; pointer-events: none; }
+.pageGhost { position: absolute; top: -2.2rem; right: 1rem; width: 7.5rem; padding: 0; border: 0; background: none;
+  cursor: pointer; transform: rotate(6deg); animation: bob 4s ease-in-out infinite; z-index: 2; }
+.pageGhost img { width: 100%; height: auto; display: block; }
+.pageGhost[data-wiggle="0"] { animation: wiggleA 0.5s ease-out, bob 4s ease-in-out 0.5s infinite; }
+.pageGhost[data-wiggle="1"] { animation: wiggleB 0.5s ease-out, bob 4s ease-in-out 0.5s infinite; }
+@keyframes wiggleA { 30% { transform: rotate(-8deg) scale(1.08); } 65% { transform: rotate(12deg) translateY(-10px); } }
+@keyframes wiggleB { 30% { transform: rotate(16deg) scale(1.08); } 65% { transform: rotate(0deg) translateY(-10px); } }
+.pageGhost:focus-visible { outline: 2.4px solid var(--ink); outline-offset: 4px; border-radius: 12px; }
 @keyframes bob { 0%, 100% { transform: rotate(6deg) translateY(0); } 50% { transform: rotate(3deg) translateY(-8px); } }
-@media (max-width: 30rem) { .pageGhost { width: 5.5rem; top: -1.6rem; right: 0.6rem; } .main :global(.headline) { padding-right: 5.5rem; } }
+@media (max-width: 30rem) { .pageGhost { width: 5.5rem; top: -1.6rem; right: 0.6rem; } .titleRow { padding-right: 5.5rem; } }
 
 .footer { display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; justify-content: space-between; align-items: center; }
 .footer a { color: var(--ink); }

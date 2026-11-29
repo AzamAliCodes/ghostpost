@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Letters · Ghost Post Office" };
 // Each letter is "written" by a different ghost.
 const LETTERS = [
   { ghost: 2, title: "Why pages leave ghosts", body: "Pages move all the time. Most forget to say where they went. The ghost is what stays behind." },
-  { ghost: 7, title: "How we find the way", body: "We look at the broken link and guess the closest real page. We're usually right." },
+  { ghost: 1, title: "How we find the way", body: "We look at the broken link and guess the closest real page. We're usually right." },
 ];
 
 export default function Page() {

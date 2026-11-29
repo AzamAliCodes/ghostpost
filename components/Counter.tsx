@@ -177,7 +177,8 @@ export function Counter({ destinations, ghost: art, extra }: { destinations: Des
   const poke = () => {
     const next = ++pokes.current;
     setGiggle(next);
-    sound.play("ghost");
+    if (next % 3 === 0) sound.play("ghost");
+    else sound.playClip(sound.CLIPS.laugh, 0.7);
   };
 
   // ---- drag the ghost into a cubby ----

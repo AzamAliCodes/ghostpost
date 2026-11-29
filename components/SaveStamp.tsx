@@ -2,12 +2,13 @@
 
 import { downloadPostcard, postcardSvg } from "@/lib/postcard";
 import { toAddress } from "@/lib/address";
+import { localPostmark } from "@/lib/dates";
 import * as sound from "@/lib/sound";
 import { useOffice } from "./OfficeContext";
 import s from "./office.module.css";
 
 // One button: save this page's postmarked stamp (with its ghost) as a PNG.
-export function SaveStamp({ date, ghostSrc }: { date: string; ghostSrc: string }) {
+export function SaveStamp({ ghostSrc }: { date?: string; ghostSrc: string }) {
   const { path, lang } = useOffice();
 
   const save = async () => {
@@ -21,7 +22,7 @@ export function SaveStamp({ date, ghostSrc }: { date: string; ghostSrc: string }
       r.readAsDataURL(blob);
     });
     await downloadPostcard(
-      postcardSvg({ ghost, path, address: toAddress(path), date, headline: "This page left a ghost behind.", office: "Ghost Post Office" }),
+      postcardSvg({ ghost, path, address: toAddress(path), date: localPostmark(), headline: "This page left a ghost behind.", office: "Ghost Post Office" }),
       `return-to-sender-${slug}.png`,
     );
   };

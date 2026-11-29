@@ -224,3 +224,52 @@ export function stopAmbient() {
   amb = null;
 }
 
+// ---- recorded clips (CC0, from Freesound; see README credits) ----
+const clips: Record<string, Promise<AudioBuffer | null>> = {};
+
+function loadClip(url: string) {
+  if (!ctx) return Promise.resolve(null);
+  clips[url] ??= fetch(url)
+    .then((r) => r.arrayBuffer())
+    .then((b) => ctx!.decodeAudioData(b))
+    .catch(() => null);
+  return clips[url];
+}
+
+/** Play a recorded clip once (only when sound is on). */
+export function playClip(url: string, volume = 0.9) {
+  if (!on || !ctx) return;
+  void Promise.all([loadClip(url), ctx.state === "running" ? null : ctx.resume()]).then(([buf]) => {
+    if (!buf || !ctx || !out || !on) return;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const g = ctx.createGain();
+    g.gain.value = volume;
+    src.connect(g).connect(out);
+    src.start();
+  });
+}
+
+export const CLIPS = { woo: "/sounds/ghost-woo.mp3", laugh: "/sounds/ghost-laugh.mp3" } as const;
+
+/**
+ * Sound was switched on earlier and the visitor just clicked a link on this
+ * site to get here: try to start audio straight away. Browsers allow this right
+ * after a same-site click; if they don't, we stay silent until the next click.
+ */
+export async function tryAutostart(): Promise<boolean> {
+  enable();
+  if (!ctx) return false;
+  await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 300))]);
+  return ctx.state === "running";
+}
+
+// One Boo greeting ("wooo" + laugh) per page load, shared by every page.
+let greeted = false;
+export function greetOnce() {
+  if (greeted || !on) return;
+  greeted = true;
+  playClip(CLIPS.woo);
+  window.setTimeout(() => playClip(CLIPS.laugh, 0.8), 1100);
+}
+export const hasGreeted = () => greeted;

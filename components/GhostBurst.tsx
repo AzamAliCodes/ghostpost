@@ -1,34 +1,42 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { GHOSTS } from "@/lib/ghosts";
-import { useOffice } from "./OfficeContext";
 import s from "./office.module.css";
 
 // The first two seconds: every ghost in the office pops out of the middle,
 // spins outward and floats away, then the page's own ghost is left waiting.
 // Decorative only (aria-hidden, no pointer events, no sound), runs once per
 // page view, and never runs with reduced motion or "Less motion".
+// Module state lives for one page load: a refresh resets it, moving between
+// pages inside the site (client navigation) does not.
+let burstThisLoad = false;
+
 export function GhostBurst() {
-  const { still } = useOffice();
+  // Works on any page (the 404 and the home page), so it reads reduced motion itself.
+  const still = useCallback(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
   const [run, setRun] = useState(0); // 0 = not showing; each new run restarts the animation
 
-  // On page load, and again when sound is switched on (so the first thing you hear is the burst).
+  // Once per real page load (first visit or refresh), not on every click between
+  // pages; and again when sound is switched on, so the first thing you hear is the burst.
   useEffect(() => {
-    let id = 0;
     const play = () => {
-      if (still()) return;
-      setRun((r) => r + 1);
-      window.clearTimeout(id);
-      id = window.setTimeout(() => setRun(0), 3600);
+      if (!still()) setRun((r) => r + 1);
     };
-    play();
+    if (!burstThisLoad) {
+      burstThisLoad = true;
+      play();
+    }
     window.addEventListener("ghost-burst", play);
-    return () => {
-      window.removeEventListener("ghost-burst", play);
-      window.clearTimeout(id);
-    };
+    return () => window.removeEventListener("ghost-burst", play);
   }, [still]);
+
+  // Clear the ghosts once they have flown away.
+  useEffect(() => {
+    if (!run) return;
+    const id = window.setTimeout(() => setRun(0), 3600);
+    return () => window.clearTimeout(id);
+  }, [run]);
 
   if (!run) return null;
   const n = GHOSTS.length * 2;

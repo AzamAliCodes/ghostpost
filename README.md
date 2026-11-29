@@ -13,7 +13,7 @@ When a page moves, it sometimes leaves a ghost behind. A broken link is where yo
 ## What happens on a missing page
 
 - **The way home comes first.** A plain explanation ("Nothing lives at /your/path anymore…"), a **Take me home** link and an address search sit at the top from the first paint. They work with JavaScript off and in a fresh tab with no history.
-- **A burst of ghosts.** In the first two seconds every ghost in the office pops out of the middle and floats away, then the page's own ghost arrives. Skipped with reduced motion.
+- **A burst of ghosts.** When the site loads (or you refresh), every ghost pops out of the middle with a big "Boo!" and floats away. Moving between pages doesn't repeat it. Turning sound on replays it with a "wooo" and a laugh. Skipped with reduced motion.
 - **One ghost per address.** Any broken link meets the lantern ghost by default. The eight addresses on the Stamps page each have their own ghost, and opening one shows that same ghost on the page and on its stamp. Every real page and letter has its own ghost too.
 - **A 404 stamp is pinned to the card,** with a round postmark that prints your path and today's date. It swings when you hover it.
 - **The ghost** floats on the page, leans toward your cursor and wiggles when you poke it. Its greeting changes on your 2nd and 3rd visit, and on the 3rd it gives you a Junior Postmaster stamp.
@@ -29,7 +29,7 @@ npm run dev        # http://localhost:3000
 npm run build && npm start   # production, as deployed
 ```
 
-Requires Node 20 or later. Stack: Next.js 16 (App Router, Turbopack), React 19, TypeScript and plain CSS modules. Sound is Web Audio synthesis, so there are no audio files.
+Requires Node 20 or later. Stack: Next.js 16 (App Router, Turbopack), React 19, TypeScript and plain CSS modules. Most sounds are Web Audio synthesis; two short CC0 clips live in `public/sounds/`.
 
 ## How the 404 routing works
 
@@ -38,7 +38,8 @@ Requires Node 20 or later. Stack: Next.js 16 (App Router, Turbopack), React 19, 
 - `skipTrailingSlashRedirect` is on, so `/deep/missing/route/` also answers 404 directly instead of a 308 first.
 - `proxy.ts` (Next 16's name for middleware) copies the requested path into an `x-lost-path` request header. `not-found.tsx` is a server component that reads it, so the explanation, stamp, postmark and guesses are all in the first HTML.
 - The proxy skips `/_next/`, `favicon.ico`, `sw.js` and `robots.txt`, and every asset URL is absolute, so CSS, JS, fonts, images and the favicon load with 200 even from a nested missing path.
-- Real pages that return 200: `/`, `/letters`, `/stamps`, `/hours`, `/about`, `/contact`, `/lookup`.
+- Every page shows its real status code on a small stamp: 200 on real pages, 404 on missing ones, and 500 on the error page (`app/error.tsx`), which looks like the rest of the site.
+- Real pages that return 200: `/`, `/letters`, `/stamps`, `/about` (who we are, hours and contact in one page), `/lookup`.
 
 ### Verify it
 
@@ -98,6 +99,7 @@ public/sw.js    offline counter
   - `ghost-1` (lantern) and `ghost-8` (purple hat): designed by [Freepik](https://www.freepik.com), free licence with attribution.
   - `ghost-3` (knit hat): iStock image 2164667934. **Needs a paid iStock licence before public use.**
   - `ghost-2`, `ghost-4`, `ghost-5`, `ghost-6`, `ghost-7`: found on Pinterest. **Original artists and licences not yet confirmed.**
+- **Sounds:** "Classic Ghost Sound" by mosaichorse and "laugh002" by insanity54, both [CC0](https://creativecommons.org/publicdomain/zero/1.0/) on [Freesound](https://freesound.org) (sounds 541635 and 325460), trimmed. Every other sound is synthesised with Web Audio.
 - [Next.js](https://nextjs.org) and [React](https://react.dev): MIT License.
 - [Manrope](https://fonts.google.com/specimen/Manrope) and [IBM Plex Mono](https://fonts.google.com/specimen/IBM+Plex+Mono): SIL Open Font License 1.1. Both are self-hosted through `next/font`. Georgia is a system font.
 - The design tokens (colours, borders, shadows, radii, type scale) follow the official haX.baby Cute world specimen. No content or layout from the official samples is used.

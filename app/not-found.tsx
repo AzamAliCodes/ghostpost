@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import { matchRoutes } from "@/lib/match";
 import { ghostForPath } from "@/lib/ghosts";
 import { en } from "@/lib/i18n";
+import { postmarkDate } from "@/lib/dates";
 import { OfficeProvider } from "@/components/OfficeContext";
 import { EscapeBar } from "@/components/EscapeBar";
 import { HeroStamp } from "@/components/HeroStamp";
@@ -24,13 +25,11 @@ function readPath(raw: string | null) {
   }
 }
 
-// Dates are set here, on the server only, so client and server HTML match.
+// The server date (India time) is the fallback; the postmark switches to the
+// visitor's own date in the browser.
 function today() {
   const now = new Date();
-  const postmark = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })
-    .format(now)
-    .toUpperCase()
-    .replace("SEPT", "SEP");
+  const postmark = postmarkDate(now, "Asia/Kolkata");
   return { postmark, iso: new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(now) };
 }
 
@@ -58,13 +57,6 @@ export default async function NotFound() {
           <EscapeBar stamp={<HeroStamp path={path} date={date.postmark} ghost={ghost} />} />
           <Counter destinations={destinations} ghost={ghost} extra={<SaveStamp date={date.postmark} ghostSrc={ghost.src} />} />
         </main>
-        <footer className={s.credit}>
-          Ghost art:{" "}
-          <a href="https://www.freepik.com" rel="noopener" target="_blank">
-            Freepik
-          </a>{" "}
-          and others (see README)
-        </footer>
         <GhostBurst />
       </div>
     </OfficeProvider>
