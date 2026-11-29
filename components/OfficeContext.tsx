@@ -44,7 +44,8 @@ type Props = {
   best: { href: string; title: string };
   confident: boolean;
   /** ISO date from the server, so the album date matches the postmark. */
-  today: string;
+  /** The visitor's date (YYYY-MM-DD); worked out in the browser when left out. */
+  today?: string;
   children: React.ReactNode;
 };
 
@@ -64,7 +65,7 @@ export function OfficeProvider({ path, best, confident, today, children }: Props
     let isNew = false;
     if (counted !== path) {
       counted = path;
-      const r = recordVisit(path, today);
+      const r = recordVisit(path, today || new Intl.DateTimeFormat("en-CA").format(new Date()));
       saved = r.saved;
       isNew = r.isNew;
     }

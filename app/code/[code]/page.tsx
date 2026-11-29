@@ -1,4 +1,3 @@
-import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { en } from "@/lib/i18n";
 import { GHOSTS } from "@/lib/ghosts";
@@ -19,14 +18,24 @@ import { CodeIntro } from "@/components/CodeIntro";
 import { GhostBurst } from "@/components/GhostBurst";
 import s from "@/components/office.module.css";
 
-// The page behind /200, /418, /503 and every other status code. proxy.ts
-// rewrites those addresses here and sets the real status code on the response.
+// The page behind /200, /418, /503 and every other status code. Every one is
+// built ahead of time (plain HTML, no work per request). app/s/[code] sends it
+// with the real status code; proxy.ts never lets anyone open /code/... directly.
 // It looks like the 404 office: a stamp with the code, the code's ghost, and
-// the boxes to send it home. Opened directly (without the proxy), it's a 404.
+// the boxes to send it home.
+export const dynamic = "force-static";
+export const dynamicParams = false;
+export function generateStaticParams() {
+  return Object.keys(HTTP_CODES)
+    .map(Number)
+    .filter((c) => hasPage(c) && c !== 404)
+    .map((c) => ({ code: String(c) }));
+}
+
 export default async function CodePage({ params }: { params: Promise<{ code: string }> }) {
   const { code: raw } = await params;
   const code = Number(raw);
-  if ((await headers()).get("x-code-page") !== raw || !hasPage(code) || code === 404) notFound();
+  if (!hasPage(code) || code === 404) notFound();
 
   const known = STATUSES.find((x) => x.code === code);
   const [name, line] = HTTP_CODES[code];
@@ -36,14 +45,13 @@ export default async function CodePage({ params }: { params: Promise<{ code: str
   const ghost = GHOSTS[known ? known.ghost : code % GHOSTS.length];
   const path = "/" + code;
   const date = postmarkDate(new Date(), "Asia/Kolkata");
-  const iso = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
   const destinations = ledger.map((r) => ({ href: r.href, title: r.title }));
   const explain = `This page answered with a ${code}: ${name}. ${known?.text ?? line}`;
   const [titleHi, noteHi] = CODES_HI[code] ?? [title, note];
   const explainHi = `इस पेज ने ${code} जवाब दिया: ${titleHi}`;
 
   return (
-    <OfficeProvider path={path} best={{ href: "/", title: "Home" }} confident today={iso}>
+    <OfficeProvider path={path} best={{ href: "/", title: "Home" }} confident>
       <div className={s.office}>
         <title>{`${code} ${label} · Ghost Post Office`}</title>
         <meta name="robots" content="noindex" />
