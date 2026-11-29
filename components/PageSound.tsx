@@ -29,12 +29,14 @@ export function PageSound() {
       window.removeEventListener("keydown", wake, true);
       if (!onRef.current) return;
       sound.enable();
+      // A first click on a control (a stamp, a link) just switches sound on: no Boo.
+      if ((e.target as Element | null)?.closest?.("button, a, input, select, textarea, [role=button], [role=radio], [data-cubby], dialog")) return;
       // Sound could not start on load: replay the Boo blast with its sound now.
       if (!sound.hasGreeted() && booThisLoad()) window.dispatchEvent(new Event("ghost-burst"));
       greet();
     };
-    // Only if the visitor chose "on" themselves before: try to greet on load.
-    if (pref === true && !sound.hasGreeted()) void sound.tryAutostart().then((ok) => (ok ? greet() : undefined));
+    // Sound is on unless muted: start right away where the browser allows it.
+    if (!sound.hasGreeted()) void sound.tryAutostart().then((ok) => (ok ? greet() : undefined));
     window.addEventListener("pointerdown", wake, true);
     window.addEventListener("keydown", wake, true);
     return () => {

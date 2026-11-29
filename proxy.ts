@@ -40,5 +40,5 @@ function route(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/|favicon.ico|sw.js|robots.txt).*)"],
+  matcher: ["/((?!_next/|art/|sounds/|voice/|favicon.ico|sw.js|robots.txt).*)"],
 };

@@ -190,17 +190,21 @@ export function setCalm(v: boolean) {
   if (calm) stopAmbient();
 }
 
+/** True during a click or key press (the only time a browser lets audio start). */
+const inGesture = () => (typeof navigator !== "undefined" && "userActivation" in navigator ? navigator.userActivation.isActive : true);
+
 export function play(name: SoundName, arg = 0) {
   if (!on || !ctx) return;
-  // The audio engine starts asynchronously after the first click. Wait for it
-  // instead of dropping the sound (this is why the first bell used to be silent).
   if (ctx.state !== "running") {
-    // Try once to wake the audio engine, then give up quietly. Never call play()
-    // again from here: if the browser keeps audio paused, that would loop forever
-    // and freeze the page.
+    // Outside a click the browser keeps audio paused: skip this sound instead of
+    // queueing it (queued sounds would all fire together on the next click).
+    // Inside a click, wake the engine once and play right away. Never call
+    // play() again from here, or a paused engine could loop forever.
+    if (!inGesture()) return;
     const c = ctx;
+    const asked = performance.now();
     void c.resume().then(() => {
-      if (c.state === "running" && on) run(name, arg);
+      if (c.state === "running" && on && performance.now() - asked < 500) run(name, arg);
     }, () => {});
     return;
   }
@@ -284,12 +288,15 @@ let vary = 0;
  * seconds are skipped, and each play is pitched a little differently. */
 export function playClip(url: string, volume = 0.9, opts: { rate?: number; gap?: number } = {}) {
   if (!on || !ctx) return;
+  if (ctx.state !== "running" && !inGesture()) return; // never queue (see play)
   const now = ctx.currentTime;
   if (now - (clipLast[url] ?? -9) < (opts.gap ?? 0.08)) return;
   clipLast[url] = now;
   const rate = (opts.rate ?? 1) * [1, 0.94, 1.06, 0.97, 1.03][vary++ % 5];
+  const asked = performance.now();
   void Promise.all([loadClip(url), ctx.state === "running" ? null : ctx.resume()]).then(([buf]) => {
     if (!buf || !ctx || !out || !on || ctx.state !== "running") return;
+    if (performance.now() - asked > 700) return; // arrived too late to match what it was for
     const src = ctx.createBufferSource();
     src.buffer = buf;
     src.playbackRate.value = rate;

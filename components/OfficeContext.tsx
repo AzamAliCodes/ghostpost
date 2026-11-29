@@ -88,12 +88,11 @@ export function OfficeProvider({ path, best, confident, today, children }: Props
         sound.greetOnce();
         sound.startAmbient();
       };
-      // Only if the visitor chose "on" themselves before: try to greet on load.
-      if (saved.sound === true) {
-        void sound.tryAutostart().then((ok) => {
-          if (ok) greet();
-        });
-      }
+      // Sound is on unless muted: start it right away where the browser allows
+      // (e.g. after a click on another page of this site); otherwise on the first click.
+      void sound.tryAutostart().then((ok) => {
+        if (ok) greet();
+      });
       const wake = (e: Event) => {
         // A click on the sound button itself means "mute", not "play".
         if ((e.target as Element | null)?.closest?.("[data-sound-toggle]")) return;
@@ -101,6 +100,13 @@ export function OfficeProvider({ path, best, confident, today, children }: Props
         window.removeEventListener("keydown", wake, true);
         if (!soundOnRef.current) return;
         sound.enable();
+        // A first click on a control (Ask the ghost, a box, Save, a link) is about
+        // that control: just switch sound on, no Boo.
+        if ((e.target as Element | null)?.closest?.("button, a, input, select, textarea, [role=button], [role=radio], [data-cubby], dialog")) {
+          greeted = true;
+          sound.startAmbient();
+          return;
+        }
         // Sound was blocked on load (browsers do this after a refresh): replay the
         // Boo blast with its sound on this first click instead.
         if (!sound.hasGreeted() && booThisLoad()) window.dispatchEvent(new Event("ghost-burst"));
