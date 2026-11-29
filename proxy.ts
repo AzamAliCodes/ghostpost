@@ -2,8 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { hasPage } from "@/lib/statuses";
 
 // 1) Any three-digit address that is a real HTTP status code (/200, /418,
-//    /503, ...) shows the code page (app/code/[code]) and answers with that
-//    exact status code. Redirect codes (301, 302, ...) get a page too: they are
+//    /503, ...) shows the code page (app/code/[code], served by app/s/[code]
+//    so it answers with that exact status code). Redirect codes (301, 302, ...) get a page too: they are
 //    sent without a Location header, so the browser shows the page instead of jumping.
 //    /404 and unknown numbers fall through to the normal ghost 404 page.
 // 2) Everything else: copy the requested path into a header so the
@@ -30,7 +30,8 @@ function route(req: NextRequest) {
     if (code !== 404 && hasPage(code)) {
       const h = new Headers(req.headers);
       h.set("x-code-page", String(code));
-      return NextResponse.rewrite(new URL("/code/" + code, req.url), { status: code, request: { headers: h } });
+      // app/s/[code]/route.ts sets the real status (a status set here is replaced by Vercel's own error page)
+      return NextResponse.rewrite(new URL("/s/" + code, req.url), { request: { headers: h } });
     }
   }
   const headers = new Headers(req.headers);
