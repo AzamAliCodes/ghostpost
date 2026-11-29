@@ -14,12 +14,12 @@ When a page moves, it sometimes leaves a ghost behind. A broken link is where yo
 
 - **The way home comes first.** A plain explanation ("Nothing lives at /your/path anymore…"), a **Take me home** link and an address search sit at the top from the first paint. They work with JavaScript off and in a fresh tab with no history.
 - **A burst of ghosts.** In the first two seconds every ghost in the office pops out of the middle and floats away, then the page's own ghost arrives. Skipped with reduced motion.
-- **A different ghost for every broken link.** The ghost is picked from the path, so two different typos usually meet two different ghosts. Every real page, letter and stamp has its own ghost too.
+- **One ghost per address.** Any broken link meets the lantern ghost by default. The eight addresses on the Stamps page each have their own ghost, and opening one shows that same ghost on the page and on its stamp. Every real page and letter has its own ghost too.
 - **A 404 stamp is pinned to the card,** with a round postmark that prints your path and today's date. It swings when you hover it.
 - **The ghost** floats on the page, leans toward your cursor and wiggles when you poke it. Its greeting changes on your 2nd and 3rd visit, and on the 3rd it gives you a Junior Postmaster stamp.
 - **Ask the ghost.** Its guess drifts out as text ("…I think it went to Letters…") and the best box lights up.
 - **Send the ghost home.** Drag the ghost into one of three labelled boxes, or use the arrow keys and Enter, or the button. It flies into the cubby and you land on the real page.
-- **The counter drawer** holds the stamp album (every wrong turn you've taken, kept in your browser), English, Hindi and Tamil, sound (off by default), Calm tide, and **Save my stamp**, a 1200×630 PNG postcard of your own postmarked stamp.
+- **Save** (memory-card button) downloads a 1200×630 PNG postcard of your postmarked stamp and its ghost. Language (EN · हि) and sound sit in the top corner.
 
 ## Run it
 
@@ -55,7 +55,7 @@ curl -I https://<site>/favicon.ico              # HTTP/2 200
 
 ## Forwarding guesses
 
-`lib/ledger.ts` lists every real page with alias words, including Hindi and Tamil ones. `lib/match.ts` scores each page against the lost path:
+`lib/ledger.ts` lists every real page with alias words, including Hindi ones. `lib/match.ts` scores each page against the lost path:
 
 `score = 0.6 × best word similarity + 0.4 × share of words that closely match`
 
@@ -63,14 +63,14 @@ Similarity uses optimal string alignment, so a swapped pair of letters costs one
 
 ## Accessibility
 
-- Skip link, landmarks, one `h1`, and a logical Tab order: skip link, sound, Take me home, search, Ask the ghost, the boxes, Send, Extras.
+- Skip link, landmarks, one `h1`, and a logical Tab order: skip link, language, sound, Take me home, search, the ghost (poke), Ask the ghost, the boxes, Send, Save.
 - The boxes are a radio group (arrow keys move, Enter sends), and dragging the ghost is never the only way. "Start over" and Escape bring the ghost back.
 - `aria-live` announces the ghost's guess and the delivery. The ghost image has alt text, and decorative SVGs are hidden from screen readers.
 - Body text is ink `#542430` on paper `#fff2cf` (11.28:1).
 - The focus ring is a 2.4px ink outline, and touch targets are at least 44px.
-- `prefers-reduced-motion` and the "Less motion" toggle stop the opening burst, float, wiggle and drift, and the ghost goes home without flying.
+- `prefers-reduced-motion` and reduced motion stops the opening burst, float, wiggle and drift, and the ghost goes home without flying.
 - Sound is off until you press "Sound: on". Every sound has a visual equivalent, and all audio stops when you leave the page.
-- With JavaScript off, the explanation, Home, search, stamp and the three guesses (as plain links) all still work. Hindi and Tamil blocks set their own `lang`.
+- With JavaScript off, the explanation, Home, search, stamp and the three guesses (as plain links) all still work. Hindi blocks set their own `lang`.
 
 ## Performance
 
@@ -85,7 +85,7 @@ Similarity uses optimal string alignment, so a swapped pair of letters costs one
 ```
 app/            not-found.tsx (the office), real pages, layout, opengraph-image
 components/     EscapeBar, HeroStamp (stamp + postmark), Counter (ghost, ask, boxes,
-                delivery), GhostBurst, Drawer, StampAlbum, SoundToggle
+                delivery), GhostBurst, SaveStamp, LangSwitch, SoundToggle
 lib/            ghosts (the cast), hash, match, ledger, address, i18n, storage, sound (Web Audio), postcard
 proxy.ts        passes the lost path to the 404
 public/art/     the eight ghosts (WebP, large and small) and a PNG for the social card

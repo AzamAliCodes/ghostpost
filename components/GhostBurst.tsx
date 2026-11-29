@@ -11,19 +11,29 @@ import s from "./office.module.css";
 // page view, and never runs with reduced motion or "Less motion".
 export function GhostBurst() {
   const { still } = useOffice();
-  const [on, setOn] = useState(false);
+  const [run, setRun] = useState(0); // 0 = not showing; each new run restarts the animation
 
+  // On page load, and again when sound is switched on (so the first thing you hear is the burst).
   useEffect(() => {
-    if (still()) return;
-    setOn(true);
-    const id = window.setTimeout(() => setOn(false), 3200);
-    return () => window.clearTimeout(id);
+    let id = 0;
+    const play = () => {
+      if (still()) return;
+      setRun((r) => r + 1);
+      window.clearTimeout(id);
+      id = window.setTimeout(() => setRun(0), 3600);
+    };
+    play();
+    window.addEventListener("ghost-burst", play);
+    return () => {
+      window.removeEventListener("ghost-burst", play);
+      window.clearTimeout(id);
+    };
   }, [still]);
 
-  if (!on) return null;
+  if (!run) return null;
   const n = GHOSTS.length * 2;
   return (
-    <div className={s.burst} aria-hidden="true">
+    <div className={s.burst} aria-hidden="true" key={run}>
       {Array.from({ length: n }, (_, i) => {
         const g = GHOSTS[i % GHOSTS.length];
         const angle = (i / n) * Math.PI * 2 + (i % 2 ? 0.2 : 0);

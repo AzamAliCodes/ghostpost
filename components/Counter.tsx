@@ -172,6 +172,14 @@ export function Counter({ destinations, ghost: art, extra }: { destinations: Des
     else setSelected(i);
   };
 
+  // Poke the ghost: it wiggles and giggles.
+  const pokes = useRef(0);
+  const poke = () => {
+    const next = ++pokes.current;
+    setGiggle(next);
+    sound.play("ghost");
+  };
+
   // ---- drag the ghost into a cubby ----
   const cubbyAt = (x: number, y: number) => {
     for (const node of document.elementsFromPoint(x, y)) {
@@ -213,9 +221,7 @@ export function Counter({ destinations, ghost: art, extra }: { destinations: Des
     start.current = null;
     if (!st) return;
     if (!st.dragging) {
-      // a plain click on the ghost: it giggles
-      setGiggle((g) => g + 1);
-      sound.play("ghost");
+      poke();
       return;
     }
     const hit = cubbyAt(e.clientX, e.clientY);
@@ -263,6 +269,15 @@ export function Counter({ destinations, ghost: art, extra }: { destinations: Des
 
         <div
           ref={ghost}
+          role="button"
+          tabIndex={0}
+          aria-label="Poke the ghost"
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              poke();
+            }
+          }}
           className={`${s.ghostWrap} ${drag ? s.dragging : ""} ${flight ? s.flying : ""}`}
           style={{ ...ghostStyle, ["--delay" as string]: `${-(seed % 3000)}ms` }}
           onPointerDown={onPointerDown}

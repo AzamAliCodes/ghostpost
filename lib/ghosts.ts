@@ -1,7 +1,6 @@
 import { fnv1a } from "./hash";
 
-// The cast. Every page, letter and stamp gets its own ghost, and each broken
-// link picks one from its path, so the site never shows the same ghost twice in a row.
+// The cast. Every real page, letter and stamp gets its own ghost.
 export type Ghost = { src: string; small: string; w: number; h: number; alt: string };
 
 const g = (n: number, w: number, h: number, alt: string): Ghost => ({
@@ -26,4 +25,24 @@ export const GHOSTS: Ghost[] = [
 /** A ghost picked from any text (a path, a page name). Add an offset to get a different one. */
 export function ghostFor(key: string, offset = 0): Ghost {
   return GHOSTS[(fnv1a(key) + offset) % GHOSTS.length];
+}
+
+// The eight stamp addresses on the Stamps page, one per ghost. Opening one of
+// these shows that same ghost on the 404 page and on its corner stamp.
+export const STAMP_ADDRESSES: [string, number][] = [
+  ["/home.html", 0],
+  ["/old-site", 1],
+  ["/stmaps", 2],
+  ["/abuot", 3],
+  ["/old-post", 4],
+  ["/letetrs", 5],
+  ["/blgo", 6],
+  ["/hello-world", 7],
+];
+
+/** The ghost for a broken link: its stamp ghost if it has one, otherwise the default (the /home.html ghost). */
+export function ghostForPath(path: string): Ghost {
+  const key = path.replace(/\/+$/, "").toLowerCase() || "/";
+  const hit = STAMP_ADDRESSES.find(([p]) => p === key);
+  return GHOSTS[hit ? hit[1] : 0];
 }

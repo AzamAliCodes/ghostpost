@@ -1,11 +1,10 @@
-// All the words on the 404 page, in plain everyday language, in English,
-// Hindi and Tamil. Each block that shows translated text sets its own `lang`.
+// All the words on the 404 page, in plain everyday language, in English
+// and Hindi. Each block that shows translated text sets its own `lang`.
 
-export type Lang = "en" | "hi" | "ta";
+export type Lang = "en" | "hi";
 export const LANGS: { code: Lang; label: string }[] = [
   { code: "en", label: "English" },
   { code: "hi", label: "हिन्दी" },
-  { code: "ta", label: "தமிழ்" },
 ];
 
 type Split = { before: string; after: string };
@@ -149,54 +148,7 @@ const hi: Copy = {
   guestbookMine: "आपके नोट",
 };
 
-const ta: Copy = {
-  ...en,
-  title: "அனுப்பியவருக்கே திரும்பு · பக்கம் கிடைக்கவில்லை",
-  office: "பேய் தபால் நிலையம்",
-  headline: "இந்தப் பக்கம் ஒரு பேயை விட்டுச் சென்றது.",
-  explain: { before: "", after: " இல் இப்போது எதுவும் இல்லை. பக்கம் வேறு இடத்துக்குப் போனது, அல்லது இங்கே இருந்ததே இல்லை. உங்கள் தவறு இல்லை." },
-  home: "முகப்புக்குப் போ",
-  searchLabel: "பக்கத்தைத் தேடு",
-  searchPlaceholder: "கடிதங்கள், முத்திரைகள்…",
-  searchButton: "தேடு",
-  greet: [
-    "வணக்கம்! என் பக்கம் என்னை இங்கே விட்டுவிட்டுப் போய்விட்டது. அதைக் கண்டுபிடிக்க உதவுவீர்களா?",
-    "மீண்டும் வந்துவிட்டீர்கள்! உங்களை எனக்கு நினைவிருக்கிறது.",
-    "மூன்றாவது முறை! உங்களுக்கு ஒரு நட்சத்திரம்.",
-  ],
-  listen: "பேயிடம் கேள்",
-  listenAgain: "மீண்டும் கேள்",
-  whisper: (p) => `…அது ${p} பக்கத்துக்குப் போனது என்று நினைக்கிறேன்…`,
-  srWhisper: (p) => `அது ${p} பக்கத்துக்குப் போனது என்று பேய் நினைக்கிறது.`,
-  guessHigh: { before: "அது ", after: " பக்கத்துக்குத்தான் போனது. போகலாமா?" },
-  guessLow: "சரியாகத் தெரியவில்லை. இவற்றில் ஒன்றாக இருக்கலாம்?",
-  deliver: "பேயை வீட்டுக்கு அனுப்பு",
-  delivered: (p) => `போகலாம்! உங்களை ${p} பக்கத்துக்கு அழைத்துச் செல்கிறோம்.`,
-  srDelivered: (p) => `அனுப்பியாச்சு. உங்களை ${p} பக்கத்துக்கு அழைத்துச் செல்கிறோம்.`,
-  srReset: "பேய் திரும்பி வந்தது.",
-  startOver: "மீண்டும் தொடங்கு",
-  drawer: "மேலும்",
-  soundOff: "ஒலி: இல்லை",
-  soundOn: "ஒலி: உண்டு",
-  bestGuess: "சிறந்த ஊகம்",
-  poolLabel: "பக்கம் எங்கே போனது?",
-  dragHint: "பேயை ஒரு பெட்டிக்கு இழுங்கள், அல்லது ஒன்றைத் தேர்ந்து அனுப்பு அழுத்துங்கள்.",
-  routes: { "/": "முகப்பு", "/letters": "கடிதங்கள்", "/stamps": "முத்திரைகள்", "/hours": "நேரம்", "/about": "எங்களைப் பற்றி", "/contact": "தொடர்பு" },
-  album: "என் முத்திரைகள்",
-  albumEmpty: "இன்னும் முத்திரைகள் இல்லை.",
-  albumClose: "மூடு",
-  language: "மொழி",
-  calmTide: "குறைந்த அசைவு",
-  postcard: "என் முத்திரையைப் பதிவிறக்கு",
-  postmasterStamp: "வழக்கமான விருந்தினர்",
-  yourLetter: "உங்களுடையது",
-  guestbook: "ஒரு குறிப்பு விடுங்கள்",
-  guestbookLine: "சொல்லை மாற்ற அதைத் தட்டுங்கள். குறிப்புகள் இந்தச் சாதனத்திலேயே இருக்கும்.",
-  guestbookSign: "குறிப்பைச் சேமி",
-  guestbookMine: "உங்கள் குறிப்புகள்",
-};
-
-export const COPY: Record<Lang, Copy> = { en, hi, ta };
+export const COPY: Record<Lang, Copy> = { en, hi };
 export { en };
 
 export function routeTitle(c: Copy, href: string, fallback: string) {

@@ -1,10 +1,10 @@
 // Every sound in the office, synthesised with Web Audio. No audio files.
 // Silent until enable() is called from a click or key press.
-// Master gain 0.35; one sound per channel with a 40 ms minimum gap.
+// Master gain 0.7; one sound per channel with a 40 ms minimum gap.
 
 export type SoundName =
   | "bell" | "plink" | "sea" | "tick" | "slide" | "thunk" | "tap" | "blips"
-  | "drawer" | "page" | "chime" | "postmaster" | "crackle" | "ghost";
+  | "drawer" | "page" | "chime" | "postmaster" | "crackle" | "ghost" | "laugh";
 
 let ctx: AudioContext | null = null;
 let out: GainNode | null = null;
@@ -29,7 +29,12 @@ function buf(kind: "white" | "brown") {
   return (buffers[kind] = b);
 }
 
+// Everything was too quiet on laptop speakers: lift all sounds, and let a
+// compressor on the master bus keep the loud ones from clipping.
+const BOOST = 2.5;
+
 function gainAt(t: number, attack: number, peak: number, decay: number, dest: AudioNode = out!) {
+  peak = Math.min(1, peak * (dest === out ? BOOST : 1));
   const g = ctx!.createGain();
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(peak, t + attack);
@@ -74,11 +79,11 @@ function swell(t: number, dur: number, level: number, cutoff: number, rate: numb
   f.type = "lowpass";
   f.frequency.value = cutoff;
   const g = c.createGain();
-  g.gain.value = level * 0.6;
+  g.gain.value = level * 0.6 * BOOST;
   const lfo = c.createOscillator();
   const depth = c.createGain();
   lfo.frequency.value = rate;
-  depth.gain.value = level * 0.4;
+  depth.gain.value = level * 0.4 * BOOST;
   lfo.connect(depth).connect(g.gain);
   let fade: GainNode;
   if (isFinite(dur)) {
@@ -113,6 +118,25 @@ const SOUNDS: Record<SoundName, (t: number, arg: number) => void> = {
     noise(t + 0.55, 0.03, db(-18), "lowpass", 900);
   },
   crackle: (t) => { [0, 0.03, 0.07, 0.08, 0.14, 0.19, 0.2, 0.26].forEach((d, i) => noise(t + d, 0.012, db(-18 - (i % 3) * 3), "bandpass", 2400 + i * 300)); },
+  // A spooky-silly ghost laugh: "oo-hoo-hoo-hoo", falling, with a wobble.
+  laugh: (t) => {
+    const c = ctx!;
+    [0, 0.22, 0.4, 0.58, 0.76].forEach((d, i) => {
+      const o = c.createOscillator();
+      o.type = "triangle";
+      const f0 = i === 0 ? 380 : 520 - i * 40;
+      o.frequency.setValueAtTime(f0, t + d);
+      o.frequency.exponentialRampToValueAtTime(f0 * 0.72, t + d + (i === 0 ? 0.2 : 0.15));
+      const vib = c.createOscillator();
+      const depth = c.createGain();
+      vib.frequency.value = 9;
+      depth.gain.value = 14;
+      vib.connect(depth).connect(o.frequency);
+      o.connect(gainAt(t + d, 0.02, db(-12), i === 0 ? 0.22 : 0.15));
+      o.start(t + d); vib.start(t + d);
+      o.stop(t + d + 0.3); vib.stop(t + d + 0.3);
+    });
+  },
   // A soft, friendly "ooo": a sine glide with a little vibrato. Never a scare.
   ghost: (t) => {
     const c = ctx!;
@@ -138,8 +162,11 @@ export function enable() {
     if (!AC) return;
     ctx = new AC();
     out = ctx.createGain();
-    out.gain.value = 0.35;
-    out.connect(ctx.destination);
+    out.gain.value = 0.7;
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -18;
+    comp.ratio.value = 4;
+    out.connect(comp).connect(ctx.destination);
   }
   void ctx.resume();
   on = true;
@@ -159,7 +186,13 @@ export function setCalm(v: boolean) {
 }
 
 export function play(name: SoundName, arg = 0) {
-  if (!on || !ctx || ctx.state !== "running") return;
+  if (!on || !ctx) return;
+  // The audio engine starts asynchronously after the first click. Wait for it
+  // instead of dropping the sound (this is why the first bell used to be silent).
+  if (ctx.state !== "running") {
+    void ctx.resume().then(() => play(name, arg));
+    return;
+  }
   const now = ctx.currentTime;
   const prev = last[name] ?? -1;
   if (now - prev < 0.04) return;

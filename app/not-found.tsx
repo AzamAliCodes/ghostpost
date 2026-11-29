@@ -1,12 +1,13 @@
 import { headers } from "next/headers";
 import { matchRoutes } from "@/lib/match";
-import { ghostFor } from "@/lib/ghosts";
+import { ghostForPath } from "@/lib/ghosts";
 import { en } from "@/lib/i18n";
 import { OfficeProvider } from "@/components/OfficeContext";
 import { EscapeBar } from "@/components/EscapeBar";
 import { HeroStamp } from "@/components/HeroStamp";
 import { Counter } from "@/components/Counter";
-import { Drawer } from "@/components/Drawer";
+import { SaveStamp } from "@/components/SaveStamp";
+import { LangSwitch } from "@/components/LangSwitch";
 import { SoundToggle } from "@/components/SoundToggle";
 import { GhostBurst } from "@/components/GhostBurst";
 import s from "@/components/office.module.css";
@@ -38,9 +39,9 @@ export default async function NotFound() {
   const { guesses, confident } = matchRoutes(path);
   const date = today();
   const destinations = guesses.map((g) => ({ href: g.href, title: g.title }));
-  // Each broken link gets its own ghost, and the stamp shows a different one.
-  const ghost = ghostFor(path);
-  const stampGhost = ghostFor(path, 3);
+  // The lantern ghost (the /home.html stamp) by default; the eight stamp
+  // addresses show their own ghost, matching the Stamps page.
+  const ghost = ghostForPath(path);
 
   return (
     <OfficeProvider path={path} best={{ href: guesses[0].href, title: guesses[0].title }} confident={confident} today={date.iso}>
@@ -48,11 +49,14 @@ export default async function NotFound() {
         <title>{en.title}</title>
         <header className={s.topbar}>
           <span className="eyebrow">{en.office}</span>
-          <SoundToggle />
+          <span className={s.corner}>
+            <LangSwitch />
+            <SoundToggle />
+          </span>
         </header>
         <main id="main" className={s.layout}>
-          <EscapeBar stamp={<HeroStamp path={path} date={date.postmark} ghost={stampGhost} />} />
-          <Counter destinations={destinations} ghost={ghost} extra={<Drawer date={date.postmark} ghostSrc={ghost.src} />} />
+          <EscapeBar stamp={<HeroStamp path={path} date={date.postmark} ghost={ghost} />} />
+          <Counter destinations={destinations} ghost={ghost} extra={<SaveStamp date={date.postmark} ghostSrc={ghost.src} />} />
         </main>
         <footer className={s.credit}>
           Ghost art:{" "}

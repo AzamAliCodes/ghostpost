@@ -70,10 +70,9 @@ export function OfficeProvider({ path, best, confident, today, children }: Props
     setStamps(saved.stamps);
     setNotes(saved.notes ?? []);
     if (saved.lang) setLangState(saved.lang);
-    if (saved.calm) {
-      setCalmState(true);
-      sound.setCalm(true);
-    }
+    // The old "Less motion" toggle is gone; clear any value it left behind so the
+    // opening burst is not silently skipped. The OS reduced-motion setting still applies.
+    if (saved.calm) save({ calm: false });
     if (saved.sound) {
       // Remembered "on": show it, but stay silent until the visitor's first click or key.
       setSoundOn(true);
@@ -132,7 +131,9 @@ export function OfficeProvider({ path, best, confident, today, children }: Props
       sound.enable();
       setSoundOn(true);
       save({ sound: true });
-      sound.play("bell");
+      // The first thing you hear: the ghosts burst out again, laughing.
+      sound.play("laugh");
+      window.dispatchEvent(new Event("ghost-burst"));
       sound.startAmbient();
     }
   }, []);

@@ -7,7 +7,7 @@ export type StampRecord = { path: string; at: string };
 export type Saved = {
   visits: number;
   stamps: StampRecord[];
-  lang?: "en" | "hi" | "ta";
+  lang?: "en" | "hi";
   sound?: boolean;
   calm?: boolean;
   notes?: string[];
@@ -23,7 +23,7 @@ export function load(): Saved {
     return {
       visits: typeof v.visits === "number" ? v.visits : 0,
       stamps: Array.isArray(v.stamps) ? v.stamps.filter((s) => s && typeof s.path === "string").slice(0, 40) : [],
-      lang: v.lang === "hi" || v.lang === "ta" || v.lang === "en" ? v.lang : undefined,
+      lang: v.lang === "hi" || v.lang === "en" ? v.lang : undefined,
       sound: v.sound === true,
       calm: v.calm === true,
       notes: Array.isArray(v.notes) ? v.notes.filter((n) => typeof n === "string").slice(0, 20) : [],
