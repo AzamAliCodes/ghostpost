@@ -171,11 +171,13 @@ export function enable() {
     comp.ratio.value = 4;
     out.connect(comp).connect(ctx.destination);
   }
-  void ctx.resume();
   on = true;
-  // fetch and decode every recording now, so none of them arrives late
-  // fetch only the sounds this page said it uses (see want())
-  for (const url of wanted) void loadClip(url);
+  // Fetch this page's sounds (see want()) only once audio can really play:
+  // a first visit that never clicks downloads no audio at all.
+  const c = ctx;
+  void c.resume().then(() => {
+    if (c.state === "running") for (const url of wanted) void loadClip(url);
+  }, () => {});
 }
 
 export function mute() {
@@ -254,7 +256,7 @@ export function want(names: SoundName[], boo = false) {
     wanted.add(CLIPS.woo);
     wanted.add(CLIPS.laugh);
   }
-  if (ctx && on) for (const url of wanted) void loadClip(url);
+  if (ctx?.state === "running" && on) for (const url of wanted) void loadClip(url);
 }
 
 /** Play only if the audio engine is already running (never late, never queued). */

@@ -6,6 +6,8 @@ import { STATUSES } from "@/lib/statuses";
 import s from "@/components/site.module.css";
 
 export const metadata: Metadata = { title: "Ghost Post Office" };
+// Nothing on Home depends on the request: build it once, serve it from the CDN.
+export const dynamic = "force-static";
 
 // The whole site is this one page (plus the 404 and the code pages). Home is the stamp wall: one stamp per HTTP status code. Turn a stamp over
 // (hover or focus) to read its ghost's note; click it to see that code for real.

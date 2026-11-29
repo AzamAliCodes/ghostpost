@@ -1,3 +1,4 @@
+import { brotliCompressSync, gzipSync, constants } from "node:zlib";
 import { hasPage } from "@/lib/statuses";
 import { HTTP_CODES } from "@/lib/httpCodes";
 
@@ -14,6 +15,18 @@ export const dynamic = "force-dynamic";
 const INTERNAL = "x-gpo-internal";
 
 const built = new Map<number, string>();
+// the same pages, compressed once (Vercel doesn't compress non-200 responses itself)
+const packed = new Map<string, Buffer>();
+
+function squeeze(n: number, html: string, enc: "br" | "gzip"): Buffer {
+  const key = `${n}:${enc}`;
+  let b = packed.get(key);
+  if (!b) {
+    b = enc === "br" ? brotliCompressSync(html, { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } }) : gzipSync(html, { level: 9 });
+    packed.set(key, b);
+  }
+  return b;
+}
 
 async function page(n: number, origin: string): Promise<string> {
   const hit = built.get(n);
@@ -39,14 +52,18 @@ async function serve(req: Request, code: string, head: boolean) {
   if (!/^\d{3}$/.test(code) || !hasPage(n) || n === 404) {
     return new Response("Not found", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
   }
-  return new Response(head ? null : await page(n, new URL(req.url).origin), {
-    status: n,
-    headers: {
-      "content-type": "text/html; charset=utf-8",
-      "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
-      "x-robots-tag": "noindex",
-    },
-  });
+  const html = await page(n, new URL(req.url).origin);
+  const accept = req.headers.get("accept-encoding") ?? "";
+  const enc = /br/.test(accept) ? "br" : /gzip/.test(accept) ? "gzip" : null;
+  const headers: Record<string, string> = {
+    "content-type": "text/html; charset=utf-8",
+    "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+    "x-robots-tag": "noindex",
+    vary: "Accept-Encoding",
+  };
+  if (enc) headers["content-encoding"] = enc;
+  const body = enc ? new Uint8Array(squeeze(n, html, enc)) : html;
+  return new Response(head ? null : body, { status: n, headers });
 }
 
 export async function GET(req: Request, ctx: { params: Promise<{ code: string }> }) {
