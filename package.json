@@ -2,7 +2,7 @@
   "name": "return-to-shell",
   "version": "0.1.0",
   "private": true,
-  "description": "Return to Shell: a Cute-world 404 for the haX.baby 404 Hackathon",
+  "description": "Return to Sender: a Cute-world 404 (the Ghost Post Office) for the haX.baby 404 Hackathon",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

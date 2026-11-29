@@ -11,7 +11,7 @@ import { hasPage } from "@/lib/statuses";
 // 3) Once per browser, the first page it loads also clears its HTTP cache.
 //    Earlier versions sent /301 and /308 as permanent redirects, which browsers
 //    remember forever; clearing the cache once lets those pages open again.
-// (PRD names this middleware.ts; Next 16 calls it proxy.)
+// (The hackathon brief calls this middleware.ts; Next 16 calls it proxy.)
 const CLEARED = "gpo_cache_v2";
 
 export function proxy(req: NextRequest) {

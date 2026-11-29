@@ -1,4 +1,4 @@
-/* Return to Shell: offline counter (P2).
+/* Return to Sender: offline page.
    Network first for pages, so live status codes (404 stays 404) are never
    changed. Only when the network fails do we answer from the cache: the same
    page if we have it, otherwise the office itself, pre-fetched at
