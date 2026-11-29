@@ -57,5 +57,3 @@ export const HTTP_CODES: Record<number, [string, string]> = {
   511: ["Network Authentication Required", "Sign in to the network first."],
 };
 
-/** Where redirect codes send you. */
-export const REDIRECT_TO: Record<number, string> = { 301: "/", 302: "/#about", 303: "/", 307: "/#about", 308: "/" };

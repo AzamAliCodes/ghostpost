@@ -1,12 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { hasPage, statusResponse } from "@/lib/statuses";
-import { REDIRECT_TO } from "@/lib/httpCodes";
+import { hasPage } from "@/lib/statuses";
 
 // 1) Any three-digit address that is a real HTTP status code (/200, /418,
-//    /503, ...) gets a page in the site's style that really answers with that
-//    code. Redirect codes (301, 302, 303, 307, 308) redirect. /404 is left
-//    alone so it shows the normal ghost 404 page. Unknown numbers fall through
-//    to the 404 page too.
+//    /503, ...) shows the code page (app/code/[code]) and answers with that
+//    exact status code. Redirect codes (301, 302, ...) get a page too: they are
+//    sent without a Location header, so the browser shows the page instead of jumping.
+//    /404 and unknown numbers fall through to the normal ghost 404 page.
 // 2) Everything else: copy the requested path into a header so the
 //    server-rendered 404 (app/not-found.tsx) can show it without JavaScript.
 // (PRD names this middleware.ts; Next 16 calls it proxy.)
@@ -14,8 +13,11 @@ export function proxy(req: NextRequest) {
   const m = /^\/(\d{3})\/?$/.exec(req.nextUrl.pathname);
   if (m) {
     const code = Number(m[1]);
-    if (REDIRECT_TO[code]) return NextResponse.redirect(new URL(REDIRECT_TO[code], req.url), code);
-    if (code !== 404 && hasPage(code)) return statusResponse(code);
+    if (code !== 404 && hasPage(code)) {
+      const h = new Headers(req.headers);
+      h.set("x-code-page", String(code));
+      return NextResponse.rewrite(new URL("/code/" + code, req.url), { status: code, request: { headers: h } });
+    }
   }
   const headers = new Headers(req.headers);
   headers.set("x-lost-path", req.nextUrl.pathname);

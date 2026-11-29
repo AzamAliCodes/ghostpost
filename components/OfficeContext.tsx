@@ -86,7 +86,6 @@ export function OfficeProvider({ path, best, confident, today, children }: Props
         greeted = true;
         sound.greetOnce();
         sound.startAmbient();
-        if (saved.visits === 3) window.setTimeout(() => sound.play("postmaster"), 2400);
       };
       // Only if the visitor chose "on" themselves before: try to greet on load.
       if (saved.sound === true) {

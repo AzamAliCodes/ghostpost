@@ -246,3 +246,29 @@
 .soundBtn[aria-pressed="false"] { animation: nudge 0.5s ease-in-out 3.4s 2; }
 @keyframes nudge { 0%, 100% { transform: none; } 30% { transform: rotate(-6deg) scale(1.06); } 60% { transform: rotate(5deg) scale(1.06); } }
 @media (prefers-reduced-motion: reduce) { .soundBtn { animation: none !important; } }
+
+/* ---- status-code pages: the stamp and postmark on peach, then they float up ---- */
+.codeIntro { position: fixed; inset: 0; z-index: 60; pointer-events: none; background: var(--frame);
+  animation: introOut 0.7s cubic-bezier(.5, 0, .3, 1) 1.35s forwards; }
+@keyframes introOut { to { opacity: 0; transform: translateY(-70px); visibility: hidden; } }
+.codeIntroStamps { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; }
+.codeIntroStamp { display: grid; justify-items: center; gap: 0.3rem; background: var(--stamp-bg); color: #542430;
+  border: 2px dashed var(--stamp-dash); box-shadow: 8px 8px 0 var(--stamp-shadow); padding: 1.4rem 2.4rem 1.2rem;
+  rotate: -6deg; animation: slam 0.42s cubic-bezier(.3, 1.6, .5, 1) both; }
+.codeIntroCode { font: 700 clamp(4rem, 18vw, 7.5rem)/1 var(--font-head); }
+.codeIntroLabel { font: 600 0.9rem/1.2 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; }
+.codeIntroMark { width: 7.5rem; color: #542430; rotate: -12deg; margin-top: -2.6rem; margin-left: 9rem;
+  opacity: 0; animation: slam 0.35s cubic-bezier(.3, 1.6, .5, 1) 0.4s forwards; }
+@keyframes slam { from { opacity: 0; scale: 1.9; } to { opacity: 1; scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .codeIntro { display: none; } }
+
+/* ---- Save: preview pop-up ---- */
+.saveDialog { width: min(44rem, calc(100% - 1.5rem)); padding: 0; border: 1.6px dashed var(--dash);
+  border-radius: 20px 6.4px; background: var(--paper); color: var(--ink); box-shadow: 6px 6px 0 var(--wax); }
+.saveDialog::backdrop { background: rgba(84, 36, 48, 0.55); }
+.saveInner { padding: 1.2rem; display: grid; gap: 1rem; }
+.saveInner h2 { margin: 0; }
+.savePreview { aspect-ratio: 1200 / 630; display: grid; place-items: center; background: var(--frame);
+  border: 0.8px solid var(--bar-line); border-radius: 6px; overflow: hidden; }
+.savePreview img { width: 100%; height: auto; display: block; }
+.saveActions { display: flex; flex-wrap: wrap; gap: 0.6rem; }

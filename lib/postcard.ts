@@ -1,4 +1,4 @@
-// "Save my stamp": draws the visitor's own 404 stamp as a 1200x630 PNG postcard.
+// "Save": draws the page's own stamp (its status code, ghost and postmark) as a 1200x630 PNG postcard.
 // Built from the ghost image (as a data URL); system fonts only, no network.
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -26,8 +26,9 @@ function headLines(h: string): string[] {
   return [words.slice(0, cut).join(" "), words.slice(cut).join(" ")];
 }
 
-export function postcardSvg(opts: { ghost: string; path: string; address: string; date: string; headline: string; office: string }) {
+export function postcardSvg(opts: { ghost: string; path: string; address: string; date: string; headline: string; office: string; code?: number }) {
   const { path, address, date, headline, office } = opts;
+  const code = opts.code ?? 404;
   const shell = `<image href="${opts.ghost}" x="120" y="150" width="340" height="340"/>`;
   const sx = 90, sy = 70, sw = 420, sh = 500;
   const short = path.length > 30 ? `${path.slice(0, 29)}…` : path;
@@ -38,14 +39,14 @@ export function postcardSvg(opts: { ghost: string; path: string; address: string
   <mask id="m"><rect x="0" y="0" width="1200" height="630" fill="#fff"/><g fill="#000">${scallops(sx, sy, sw, sh, 9)}</g></mask>
   <rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" fill="#ffe1cf" mask="url(#m)"/>
   <rect x="${sx + 22}" y="${sy + 22}" width="${sw - 44}" height="${sh - 44}" fill="none" stroke="#ad6960" stroke-width="2" stroke-dasharray="7 5"/>
-  <text x="${sx + 44}" y="${sy + 100}" font-family="Georgia, serif" font-weight="700" font-size="64" fill="#542430">404</text>
+  <text x="${sx + 44}" y="${sy + 100}" font-family="Georgia, serif" font-weight="700" font-size="64" fill="#542430">${code}</text>
   ${shell}
-  <text x="${sx + sw / 2}" y="${sy + sh - 44}" text-anchor="middle" font-family="Courier New, monospace" font-weight="700" font-size="14" letter-spacing="2" fill="#542430">404 · TIDEPOOL FORWARDING OFFICE</text>
+  <text x="${sx + sw / 2}" y="${sy + sh - 44}" text-anchor="middle" font-family="Courier New, monospace" font-weight="700" font-size="14" letter-spacing="2" fill="#542430">${code} · GHOST POST OFFICE</text>
 </g>
 <g transform="translate(470 120) rotate(14)" fill="none" stroke="#542430" stroke-width="3">
   <circle r="74"/><circle r="50"/>
-  <text y="-6" text-anchor="middle" font-family="Courier New, monospace" font-weight="700" font-size="17" fill="#542430" stroke="none">${esc(date.split(" ").slice(0, 2).join(" "))}</text>
-  <text y="16" text-anchor="middle" font-family="Courier New, monospace" font-weight="700" font-size="17" fill="#542430" stroke="none">${esc(date.split(" ")[2] ?? "")}</text>
+  <text y="4" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="30" fill="#542430" stroke="none">${code}</text>
+  <text y="28" text-anchor="middle" font-family="Courier New, monospace" font-weight="700" font-size="14" fill="#542430" stroke="none">${esc(date)}</text>
   <path d="M-150 -10 q 25 -14 50 0 t 50 0 M-150 12 q 25 -14 50 0 t 50 0 M-150 34 q 25 -14 50 0 t 50 0" stroke-width="2.6"/>
 </g>
 <text x="620" y="190" font-family="Georgia, serif" font-weight="700" font-size="58" fill="#542430">${headLines(headline).map((l, i) => `<tspan x="620" dy="${i ? 64 : 0}">${esc(l)}</tspan>`).join("")}</text>
@@ -56,30 +57,23 @@ export function postcardSvg(opts: { ghost: string; path: string; address: string
 </svg>`;
 }
 
-export async function downloadPostcard(svg: string, filename: string) {
-  const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+/** Renders the postcard to a PNG (or falls back to the SVG). Returns an object URL. */
+export async function renderPostcard(svg: string): Promise<{ url: string; ext: "png" | "svg" }> {
+  const svgUrl = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
   try {
     const img = new Image();
     img.decoding = "async";
-    img.src = url;
+    img.src = svgUrl;
     await img.decode();
     const canvas = document.createElement("canvas");
     canvas.width = 1200;
     canvas.height = 630;
     canvas.getContext("2d")!.drawImage(img, 0, 0);
     const png = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/png"));
-    triggerDownload(png ? URL.createObjectURL(png) : url, png ? filename : filename.replace(/\.png$/, ".svg"));
+    if (!png) return { url: svgUrl, ext: "svg" };
+    URL.revokeObjectURL(svgUrl);
+    return { url: URL.createObjectURL(png), ext: "png" };
   } catch {
-    triggerDownload(url, filename.replace(/\.png$/, ".svg"));
+    return { url: svgUrl, ext: "svg" };
   }
-}
-
-function triggerDownload(href: string, name: string) {
-  const a = document.createElement("a");
-  a.href = href;
-  a.download = name;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  window.setTimeout(() => URL.revokeObjectURL(href), 4000);
 }

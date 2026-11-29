@@ -6,10 +6,10 @@ import s from "./office.module.css";
 
 // Plain explanation and a Home link. Server-rendered in English, so it
 // works with JS off and in a fresh tab: a real href, no history.back().
-export function EscapeBar({ stamp }: { stamp?: React.ReactNode }) {
+export function EscapeBar({ stamp, headline, explain }: { stamp?: React.ReactNode; headline?: string; explain?: string }) {
   const { path, t, lang } = useOffice();
   // A pencil squiggle under the last word of the headline.
-  const words = t.headline.split(" ");
+  const words = (headline ?? t.headline).split(" ");
   const last = words.pop();
   return (
     <section className={`card ${s.escape}`} aria-labelledby="lost-heading" lang={lang}>
@@ -23,11 +23,15 @@ export function EscapeBar({ stamp }: { stamp?: React.ReactNode }) {
           </svg>
         </span>
       </h1>
-      <p className={`copy ${s.explain}`}>
-        {t.explain.before}
-        <span className={s.lostPath} lang="en">{path}</span>
-        {t.explain.after}
-      </p>
+      {explain ? (
+        <p className={`copy ${s.explain}`} lang="en">{explain}</p>
+      ) : (
+        <p className={`copy ${s.explain}`}>
+          {t.explain.before}
+          <span className={s.lostPath} lang="en">{path}</span>
+          {t.explain.after}
+        </p>
+      )}
       <nav className={s.ways} aria-label="Ways out">
         <Link className={`button ${s.homeLink}`} href="/">{t.home}</Link>
       </nav>

@@ -1,0 +1,61 @@
+import { headers } from "next/headers";
+import { notFound } from "next/navigation";
+import { en } from "@/lib/i18n";
+import { GHOSTS } from "@/lib/ghosts";
+import { HTTP_CODES } from "@/lib/httpCodes";
+import { CODE_DETAILS } from "@/lib/codeDetails";
+import { STATUSES, hasPage } from "@/lib/statuses";
+import { postmarkDate } from "@/lib/dates";
+import { ledger } from "@/lib/ledger";
+import { OfficeProvider } from "@/components/OfficeContext";
+import { EscapeBar } from "@/components/EscapeBar";
+import { HeroStamp } from "@/components/HeroStamp";
+import { Counter } from "@/components/Counter";
+import { SaveStamp } from "@/components/SaveStamp";
+import { SoundToggle } from "@/components/SoundToggle";
+import { LangSwitch } from "@/components/LangSwitch";
+import { CodeIntro } from "@/components/CodeIntro";
+import s from "@/components/office.module.css";
+
+// The page behind /200, /418, /503 and every other status code. proxy.ts
+// rewrites those addresses here and sets the real status code on the response.
+// It looks like the 404 office: a stamp with the code, the code's ghost, and
+// the boxes to send it home. Opened directly (without the proxy), it's a 404.
+export default async function CodePage({ params }: { params: Promise<{ code: string }> }) {
+  const { code: raw } = await params;
+  const code = Number(raw);
+  if ((await headers()).get("x-code-page") !== raw || !hasPage(code) || code === 404) notFound();
+
+  const known = STATUSES.find((x) => x.code === code);
+  const [name, line] = HTTP_CODES[code];
+  const label = known?.label ?? name;
+  const title = known?.title ?? `${name}.`;
+  const note = known?.note ?? line;
+  const ghost = GHOSTS[known ? known.ghost : code % GHOSTS.length];
+  const path = "/" + code;
+  const date = postmarkDate(new Date(), "Asia/Kolkata");
+  const iso = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+  const destinations = ledger.map((r) => ({ href: r.href, title: r.title }));
+  const explain = `This page answered with a ${code}: ${name}. ${known?.text ?? line}`;
+
+  return (
+    <OfficeProvider path={path} best={{ href: "/", title: "Home" }} confident today={iso}>
+      <div className={s.office}>
+        <title>{`${code} ${label} · Ghost Post Office`}</title>
+        <meta name="robots" content="noindex" />
+        <header className={s.topbar}>
+          <span className="eyebrow">{en.office}</span>
+          <span className={s.corner}>
+            <LangSwitch />
+            <SoundToggle />
+          </span>
+        </header>
+        <main id="main" className={s.layout}>
+          <EscapeBar headline={title} explain={explain} stamp={<HeroStamp path={path} date={date} ghost={ghost} code={code} />} />
+          <Counter destinations={destinations} ghost={ghost} greeting={note} details={CODE_DETAILS[code] ?? `${code} ${name}: ${line}`} extra={<SaveStamp ghostSrc={ghost.src} code={code} headline={title} />} />
+        </main>
+      </div>
+      <CodeIntro code={code} label={label} />
+    </OfficeProvider>
+  );
+}

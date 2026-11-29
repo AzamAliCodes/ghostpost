@@ -20,7 +20,21 @@ const DRAG_START = 6;
 // - Ask the ghost: the guess drifts out as text and the best cubby lights up.
 // - Send the ghost home: drag it into a cubby, or arrows + Enter, or the button.
 // Before hydration (and with JS off) every cubby is a plain link.
-export function Counter({ destinations, ghost: art, extra }: { destinations: Destination[]; ghost: Ghost; extra?: React.ReactNode }) {
+export function Counter({
+  destinations,
+  ghost: art,
+  extra,
+  greeting,
+  details,
+}: {
+  destinations: Destination[];
+  ghost: Ghost;
+  extra?: React.ReactNode;
+  /** Replaces the visit-based greeting (used on the status-code pages). */
+  greeting?: string;
+  /** On status-code pages, Ask the ghost explains the code instead of guessing a room. */
+  details?: string;
+}) {
   const router = useRouter();
   const { t, lang, path, best, confident, visit, listen, setListen, still } = useOffice();
   const [mounted, setMounted] = useState(false);
@@ -40,6 +54,8 @@ export function Counter({ destinations, ghost: art, extra }: { destinations: Des
 
   const name = (i: number) => routeTitle(t, destinations[i].href, destinations[i].title);
   const place = routeTitle(t, best.href, best.title);
+  // What drifts out when you ask: on code pages and the 404, what the code means.
+  const said = details ?? t.whisper(place);
   const seed = fnv1a(path);
   const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
 
@@ -80,14 +96,14 @@ export function Counter({ destinations, ghost: art, extra }: { destinations: Des
     setSelected(0);
     if (still()) {
       setListen("heard");
-      setLightMsg(t.srWhisper(place));
+      setLightMsg(details ?? t.srWhisper(place));
       return;
     }
     setListen("listening");
     later(() => sound.play("chime"), 350);
     later(() => {
       setListen("heard");
-      setLightMsg(t.srWhisper(place));
+      setLightMsg(details ?? t.srWhisper(place));
     }, LIGHT_MS);
   };
 
@@ -168,8 +184,7 @@ export function Counter({ destinations, ghost: art, extra }: { destinations: Des
   const onCubbyClick = (e: React.MouseEvent, i: number) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // new-tab clicks go through
     e.preventDefault();
-    if (selected === i) deliver(i);
-    else setSelected(i);
+    deliver(i); // one click or tap: the ghost flies straight into that box
   };
 
   // Poke the ghost: it wiggles and giggles.
@@ -258,14 +273,9 @@ export function Counter({ destinations, ghost: art, extra }: { destinations: Des
                 t.guessLow
               )
             ) : (
-              t.greet[Math.min(visit, 3) - 1]
+              greeting ?? t.greet[Math.min(visit, 3) - 1]
             )}
           </p>
-          {visit >= 3 && (
-            <span className={s.postmaster}>
-              <span aria-hidden="true">★</span> {t.postmasterStamp}
-            </span>
-          )}
         </div>
 
         <div
@@ -319,7 +329,7 @@ export function Counter({ destinations, ghost: art, extra }: { destinations: Des
         {listen !== "idle" && (
           <p className={`note ${s.whisper}`} aria-hidden={listen === "listening" || undefined}>
             {listen === "listening"
-              ? Array.from(t.whisper(place)).map((c, i, all) => (
+              ? Array.from(said).map((c, i, all) => (
                   <span
                     key={i}
                     className={s.drift}
@@ -335,7 +345,7 @@ export function Counter({ destinations, ghost: art, extra }: { destinations: Des
                     {c}
                   </span>
                 ))
-              : t.whisper(place)}
+              : said}
           </p>
         )}
         <p className={s.srOnly} aria-live="polite">
