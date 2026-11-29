@@ -6,6 +6,9 @@ out
 *.tsbuildinfo
 next-env.d.ts
 
+# Planning doc, kept private
+PRD-404.md
+
 # AI tool notes and agent instructions, kept private
 AI_LOG.md
 AGENTS.md
