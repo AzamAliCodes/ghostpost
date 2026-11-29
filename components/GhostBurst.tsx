@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { GHOSTS } from "@/lib/ghosts";
-import { afterIntro, booThisLoad } from "@/lib/intro";
+import { afterIntro, booAlways, booThisLoad } from "@/lib/intro";
 import s from "./office.module.css";
 
 // The first two seconds: every ghost in the office pops out of the middle,
@@ -13,7 +13,8 @@ import s from "./office.module.css";
 // pages inside the site (client navigation) does not.
 let burstThisLoad = false;
 
-export function GhostBurst() {
+/** `always`: play on every visit (error pages), not only on a reload or fresh visit (Home). */
+export function GhostBurst({ always = false }: { always?: boolean }) {
   // Works on any page (the 404 and the home page), so it reads reduced motion itself.
   const still = useCallback(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
   const [run, setRun] = useState(0); // 0 = not showing; each new run restarts the animation
@@ -21,6 +22,7 @@ export function GhostBurst() {
   // Once per real page load (first visit or refresh), not on every click between
   // pages; and again when sound is switched on, so the first thing you hear is the burst.
   useEffect(() => {
+    if (always) booAlways();
     let live = true;
     const play = (first = false) => {
       if (still()) return;
@@ -40,7 +42,7 @@ export function GhostBurst() {
       live = false;
       window.removeEventListener("ghost-burst", onEvent);
     };
-  }, [still]);
+  }, [still, always]);
 
   // Clear the ghosts once they have flown away.
   useEffect(() => {

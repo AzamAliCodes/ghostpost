@@ -61,7 +61,7 @@ export default async function CodePage({ params }: { params: Promise<{ code: str
       </div>
       <CodeIntro code={code} label={label} />
       {/* the Boo blast comes once the stamp intro has floated away */}
-      <GhostBurst />
+      <GhostBurst always />
     </OfficeProvider>
   );
 }

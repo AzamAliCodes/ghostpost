@@ -58,7 +58,7 @@ export default async function NotFound() {
           <EscapeBar stamp={<HeroStamp path={path} date={date.postmark} ghost={ghost} />} />
           <Counter destinations={destinations} ghost={ghost} details={CODE_DETAILS[404]} detailsHi={CODE_DETAILS_HI[404]} code={404} extra={<SaveStamp ghostSrc={ghost.src} />} />
         </main>
-        <GhostBurst />
+        <GhostBurst always />
       </div>
     </OfficeProvider>
   );

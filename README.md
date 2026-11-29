@@ -13,7 +13,7 @@ When a page moves, it sometimes leaves a ghost behind. A broken link is where yo
 ## What happens on a missing page
 
 - **The way home comes first.** A plain explanation ("Nothing lives at /your/path anymore…"), a **Take me home** link sit at the top from the first paint. They work with JavaScript off and in a fresh tab with no history.
-- **A burst of ghosts.** When you open the site (a fresh visit or a refresh), every ghost pops out of the middle with a big "Boo!" and floats away; on a status-code page it comes right after the stamp intro. Moving between our own pages never repeats it, even on a full page load. The sound button only switches sound on or off; it never replays the Boo. Skipped with reduced motion.
+- **A burst of ghosts.** When you open the site (a fresh visit or a refresh), every ghost pops out of the middle with a big "Boo!" and floats away; on a status-code page it comes right after the stamp intro. On Home it only comes when you open the site; every error page (the 404 and each status-code page) gets its Boo each time it opens. The sound button only switches sound on or off; it never replays the Boo. Skipped with reduced motion.
 - **One ghost per address.** Any broken link meets the lantern ghost by default. The eight addresses on the Stamps page each have their own ghost, and opening one shows that same ghost on the page and on its stamp. Every real page and letter has its own ghost too.
 - **A 404 stamp is pinned to the card,** with a round postmark that prints your path and today's date. It swings when you hover it.
 - **The ghost** floats on the page, leans toward your cursor and wiggles when you poke it. Its greeting changes on your 2nd and 3rd visit, and on the 3rd it gives you a Junior Postmaster stamp.

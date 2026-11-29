@@ -28,6 +28,10 @@ export function afterIntro(fn: () => void) {
 // from somewhere else (typed address, bookmark, another site). Moving between
 // our own pages never repeats it, even when that is a full page load.
 let fresh: boolean | null = null;
+/** Error pages (the 404 and every status-code page) always get their Boo. */
+export function booAlways() {
+  fresh = true;
+}
 export function booThisLoad(): boolean {
   if (fresh !== null) return fresh;
   const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;

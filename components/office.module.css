@@ -136,12 +136,13 @@
 .slot { width: 100%; aspect-ratio: 16 / 9; display: grid; place-items: end center; background: #542430;
   border-radius: 4px 4px 2px 2px; box-shadow: inset 0 6px 0 rgba(0, 0, 0, 0.25); padding-bottom: 6%; overflow: hidden; }
 .slot svg { width: 48%; fill: #fff2cf; stroke: #542430; stroke-width: 2; stroke-linejoin: round;
-  transform: translateY(18%) rotate(-4deg); transition: transform 0.25s cubic-bezier(.3, 1.6, .5, 1); }
+  transform: rotate(-4deg); transition: transform 0.25s cubic-bezier(.3, 1.6, .5, 1); }
 .slot svg path { fill: none; }
 .plate { font: 600 0.82rem/1.2 var(--font-mono); text-align: center; overflow-wrap: anywhere;
   background: var(--stamp-bg); color: #542430; border: 1px solid #ad6960; border-radius: 3px; padding: 0.2rem 0.45rem; }
-.cubby:hover .slot svg, .cubby[aria-checked="true"] .slot svg { transform: translateY(0) rotate(-4deg); }
-.cubby[aria-checked="true"] { border-color: var(--ink); transform: translateY(-4px); }
+/* all three boxes sit level; the chosen one just gets a border, hover lifts its letter a little */
+.cubby:hover .slot svg { transform: translateY(-8%) rotate(-4deg); }
+.cubby[aria-checked="true"] { border-color: var(--ink); }
 .cubby[data-over] { background: var(--bar-bg); transform: scale(1.05); }
 .cubby[data-lit] .slot { outline: 2px dashed var(--wax); outline-offset: 4px; }
 .cubby[data-lit] .slot svg { animation: peek 1.4s ease-in-out infinite alternate; }
@@ -301,11 +302,12 @@
 }
 @media (prefers-reduced-motion: reduce) { .party { display: none; } }
 
-/* Ask the ghost: a dotted border that glows up and down until it's clicked */
-.lanternBtn[data-nudge] { outline: 2px dotted #542430; outline-offset: 5px; animation: askGlow 1.6s ease-in-out infinite; }
+/* Ask the ghost: a bright dotted ring that glows and pulses until it's clicked */
+.lanternBtn[data-nudge] { outline: 3px dotted #f28c28; outline-offset: 6px; background: #fff2cf; font-weight: 700;
+  animation: askGlow 1.3s ease-in-out infinite; }
 @keyframes askGlow {
-  0%, 100% { outline-color: rgba(84, 36, 48, 0.25); box-shadow: 0 0 0 0 rgba(242, 140, 40, 0); }
-  50% { outline-color: rgba(84, 36, 48, 0.95); box-shadow: 0 0 16px 4px rgba(242, 140, 40, 0.5); }
+  0%, 100% { outline-color: rgba(242, 140, 40, 0.45); box-shadow: 0 0 0 0 rgba(242, 140, 40, 0), 3px 3px 0 #542430; scale: 1; }
+  50% { outline-color: #f28c28; box-shadow: 0 0 0 9px rgba(255, 242, 207, 0.9), 0 0 34px 16px rgba(242, 140, 40, 0.85), 3px 3px 0 #542430; scale: 1.08; }
 }
-@media (prefers-reduced-motion: reduce) { .lanternBtn[data-nudge] { animation: none; outline-color: rgba(84, 36, 48, 0.7); } }
+@media (prefers-reduced-motion: reduce) { .lanternBtn[data-nudge] { animation: none; outline-color: #f28c28; box-shadow: 0 0 14px 4px rgba(242, 140, 40, 0.5); } }
 :global(html[data-calm]) .lanternBtn[data-nudge] { animation: none; }
