@@ -1,0 +1,40 @@
+name: check-404
+# Runs after every successful production deploy from Vercel (and on demand).
+# SITE_URL is a repository variable, e.g. https://return-to-shell.vercel.app
+# curl never follows redirects here, so a 302 to /404 fails too.
+on:
+  deployment_status:
+  workflow_dispatch:
+jobs:
+  status:
+    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment_status.environment == 'Production')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check status codes
+        env:
+          SITE: ${{ vars.SITE_URL }}
+        run: |
+          fail=0
+          check() {
+            get=$(curl -s -o /dev/null -w "%{http_code}" "$SITE$1")
+            head=$(curl -s -I -o /dev/null -w "%{http_code}" "$SITE$1")
+            echo "$1 -> GET $get, HEAD $head (want $2)"
+            [ "$get" = "$2" ] && [ "$head" = "$2" ] || fail=1
+          }
+          check /ghost 404
+          check /deep/lost/page 404
+          check /abuot 404
+          check "/a?b=c" 404
+          check /x.html 404
+          check / 200
+          check /letters 200
+          check /stamps 200
+          check /tide-chart 200
+          check /about 200
+          check /contact 200
+          check /favicon.ico 200
+          # CSS and JS referenced from a nested missing path must still load.
+          for a in $(curl -s "$SITE/deep/lost/page" | grep -oE '"/_next/static/[^"]+\.(css|js)"' | tr -d '"' | sort -u); do
+            check "$a" 200
+          done
+          exit $fail

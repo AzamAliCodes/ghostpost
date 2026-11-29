@@ -1,0 +1,80 @@
+/* Design system: copied exactly from the official Cute specimen (PRD, "Design system").
+   Do not change these values. */
+:root {
+  /* colours (specimen computed values) */
+  --frame: #f5c3b2;          /* outer background, apricot counter */
+  --paper: #fff2cf;          /* card and page paper */
+  --ink: #542430;            /* all text, borders, icons */
+  --wax: #b87579;            /* card shadow, decoration only */
+  --dash: #945564;           /* dashed card border */
+  --stamp-bg: #ffe1cf;       /* stamp object fill */
+  --stamp-dash: #ad6960;     /* stamp dashed border */
+  --stamp-shadow: #e5ab9e;   /* stamp offset shadow */
+  --bar-bg: rgba(255, 245, 224, 0.68);   /* address bar */
+  --bar-line: rgba(84, 36, 48, 0.25);    /* address bar border */
+  --note-bg: rgba(0, 0, 0, 0.16);        /* note block on paper */
+
+  /* type: Manrope and IBM Plex Mono come from next/font (see app/layout.tsx) */
+  --font-head: Georgia, "Times New Roman", serif;   /* system font, 700 */
+  --font-body: var(--font-manrope), "Manrope", "Segoe UI", sans-serif;
+  --font-mono: var(--font-plex-mono), "IBM Plex Mono", "Courier New", monospace;
+}
+
+/* card ("casescreen") */
+.card { background: var(--paper); border: 1.6px dashed var(--dash);
+  border-radius: 20px 6.4px; box-shadow: 6px 6px 0 var(--wax);
+  padding: 1.92rem; color: var(--ink); }
+
+/* address bar with dots and status pill */
+.bar { background: var(--bar-bg); border: 0.8px solid var(--bar-line);
+  border-radius: 6px; padding: 0.55rem 0.75rem; }
+.bar-url { font: 400 0.74rem/1.2 var(--font-mono); }
+.pill { font: 600 0.68rem/1.2 var(--font-mono); background: var(--ink);
+  color: #fff1cb; border-radius: 3px; padding: 0.15rem 0.45rem; }
+
+/* stamp object: tilted, dashed, hard shadow */
+.stamp { background: var(--stamp-bg); border: 1.6px dashed var(--stamp-dash);
+  box-shadow: 4px 4px 0 var(--stamp-shadow); transform: rotate(-7deg); }
+
+/* text */
+.eyebrow { font: 600 0.72rem/1.2 var(--font-mono); text-transform: uppercase;
+  letter-spacing: 0.12em; }
+.tag { font: 600 0.68rem/1.2 var(--font-mono); text-transform: uppercase;
+  letter-spacing: 0.14em; }
+.headline { font: 700 1.85rem/1.05 var(--font-head); }
+.copy { font: 400 0.94rem/1.55 var(--font-body); }
+.note { font: 500 0.78rem/1.45 var(--font-mono); background: var(--note-bg);
+  border-left: 1.6px solid var(--ink); padding: 0.55rem 0.75rem; }
+
+/* actions */
+.button { font: 600 0.78rem/1 var(--font-mono); background: transparent;
+  border: 0.8px solid var(--ink); border-radius: 4px; padding: 0.5rem 0.9rem; }
+.exit { font: 500 0.82rem/1.2 var(--font-mono); text-decoration: underline;
+  text-underline-offset: 4px; }
+:focus-visible { outline: 2.4px solid var(--ink); outline-offset: 2px; }
+
+/* ---- base (ours, built only from the tokens above) ---- */
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--frame); color: var(--ink); }
+body { margin: 0; min-height: 100vh; font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased; }
+a { color: var(--ink); }
+.button { color: var(--ink); cursor: pointer; min-height: 44px;
+  display: inline-flex; align-items: center; gap: 0.4rem; text-decoration: none; }
+
+.skip { position: absolute; left: 0.75rem; top: -4rem; z-index: 100;
+  background: var(--paper); padding: 0.6rem 0.9rem; border: 1.6px dashed var(--dash);
+  font: 600 0.78rem/1 var(--font-mono); }
+.skip:focus { top: 0.75rem; }
+
+.page { max-width: 46rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+.page > .card { margin-top: 1rem; }
+.page .headline { margin: 0.6rem 0 0.8rem; }
+.page .copy { margin: 0 0 1rem; }
+.site-nav { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; align-items: center; }
+.site-nav a { font: 500 0.82rem/1.2 var(--font-mono); text-underline-offset: 4px;
+  padding: 0.7rem 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 0.15s !important; }
+}
