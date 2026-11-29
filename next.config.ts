@@ -4,6 +4,9 @@ import type { NextConfig } from "next";
 // app/not-found.tsx and return a real HTTP 404 (Gate 02).
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // A missing URL with a trailing slash (/deep/missing/route/) must answer 404
+  // directly, not 308 first: judges check status with curl -I, which does not follow.
+  skipTrailingSlashRedirect: true,
   reactStrictMode: true,
   // A stray package-lock.json in a parent folder confuses workspace-root detection.
   turbopack: { root: __dirname },

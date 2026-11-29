@@ -15,6 +15,8 @@ type Props = {
   shells: PoolShell[];
   /** The envelope, rendered on the server. */
   letter: React.ReactNode;
+  /** Sits on the same row as "Deliver the letter" (the counter drawer). */
+  extra?: React.ReactNode;
 };
 
 const DELIVER_MS = 600;
@@ -26,7 +28,7 @@ const DRAG_START = 6;
 // After mount they act as a radio group: arrows move, Enter or "Deliver the
 // letter" delivers, Escape or "Start over" resets. The letter can also be
 // dragged onto a shell; drag is an extra, never the only way.
-export function Pool({ shells, letter }: Props) {
+export function Pool({ shells, letter, extra }: Props) {
   const router = useRouter();
   const { t, lang, still } = useOffice();
   const [mounted, setMounted] = useState(false);
@@ -198,10 +200,9 @@ export function Pool({ shells, letter }: Props) {
       >
         {letter}
       </div>
-      <p id="pool-label" className={`eyebrow ${s.poolTitle}`}>
-        {t.poolLabel}
+      <p id="pool-label" className={s.srOnly}>
+        {t.poolLabel} {t.dragHint}
       </p>
-      <p className={s.hint}>{t.dragHint}</p>
       <ul className={s.pool} role={mounted ? "radiogroup" : undefined} aria-labelledby={mounted ? "pool-label" : undefined}>
         {shells.map((sh, i) => {
           const checked = mounted && selected === i;
@@ -226,16 +227,8 @@ export function Pool({ shells, letter }: Props) {
                 onFocus={() => sound.play("plink", i)}
                 onPointerEnter={(e) => e.pointerType === "mouse" && sound.play("plink", i)}
               >
-                {i === 0 && !sh.home && (
-                  <span className={s.best} aria-hidden="true">
-                    {t.bestGuess}
-                  </span>
-                )}
                 <Shell spec={sh.spec} occupied />
                 <span className={s.shellTitle}>{title}</span>
-                <span className={s.shellBlurb} lang="en">
-                  {sh.blurb}
-                </span>
               </a>
             </li>
           );
@@ -268,6 +261,7 @@ export function Pool({ shells, letter }: Props) {
             {t.delivered(name(destIndex))}
           </span>
         )}
+        {extra}
       </div>
       <p className={s.srOnly} aria-live="polite">
         {announce}

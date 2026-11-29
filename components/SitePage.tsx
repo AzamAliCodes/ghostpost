@@ -36,7 +36,6 @@ export function SitePage({
         {children}
       </main>
       <footer className={s.footer}>
-        <span className="tag">Every page here is a hermit crab. Some of them move.</span>
         {/* plain <a>, not <Link>: prefetching a missing page would log a 404 */}
         <a className="exit" href="/blgo/old-post">Try getting lost</a>
       </footer>

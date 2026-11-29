@@ -26,6 +26,7 @@ jobs:
           check /abuot 404
           check "/a?b=c" 404
           check /x.html 404
+          check /deep/missing/route/ 404
           check / 200
           check /letters 200
           check /stamps 200

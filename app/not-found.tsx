@@ -37,12 +37,12 @@ function today() {
 
 export default async function NotFound() {
   const path = readPath((await headers()).get("x-lost-path")) || "/";
-  const { guesses, home, confident } = matchRoutes(path);
+  const { guesses, confident } = matchRoutes(path);
   const shell = growShell(path);
   const date = today();
 
   const shells: PoolShell[] = guesses.map((g) => ({ href: g.href, title: g.title, blurb: g.blurb, spec: growShell(g.href) }));
-  if (home) shells.push({ href: home.href, title: home.title, blurb: home.blurb, spec: growShell(home.href), home: true });
+  // Home is always one click away in the escape bar, so the counter keeps to three shells.
 
   return (
     <OfficeProvider path={path} best={{ href: guesses[0].href, title: guesses[0].title }} confident={confident} today={date.iso}>
@@ -61,8 +61,7 @@ export default async function NotFound() {
           </div>
           <section className={`${s.right} ${s.counter}`} aria-label="The counter">
             <Inkwell />
-            <Pool shells={shells} letter={<Envelope path={path} />} />
-            <Drawer shellName={shell.name} date={date.postmark} />
+            <Pool shells={shells} letter={<Envelope path={path} />} extra={<Drawer shellName={shell.name} date={date.postmark} />} />
           </section>
         </main>
       </div>

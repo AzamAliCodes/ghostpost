@@ -26,16 +26,10 @@ export function TidepoolScene() {
         <path d="M96 170 C 100 152 116 144 132 148 C 146 152 150 162 150 170 Z" fill="#ffe1cf" />
         <path d="M262 170 C 264 158 276 152 288 155 C 298 158 300 165 300 170 Z" fill="#ffe1cf" />
       </g>
-      {/* kelp in wax, a starfish, pebbles */}
+      {/* kelp in wax */}
       <g fill="none" stroke="#b87579" strokeWidth="3" strokeLinecap="round" className={s.kelp}>
         <path d="M30 112 c -8 -14 8 -22 0 -38 c -6 -12 4 -18 2 -26" />
         <path d="M44 110 c 6 -12 -6 -20 2 -32" />
-      </g>
-      <path d="M352 118 l4 -10 l4 10 l10 1 l-8 6 l3 10 l-9 -6 l-9 6 l3 -10 l-8 -6 z" fill="#f5c3b2" stroke="#542430" strokeWidth="2" strokeLinejoin="round" />
-      <g fill="#ffe1cf" stroke="#542430" strokeWidth="1.6">
-        <ellipse cx="170" cy="164" rx="7" ry="4" />
-        <ellipse cx="240" cy="166" rx="5" ry="3" />
-        <ellipse cx="226" cy="162" rx="4" ry="2.5" />
       </g>
     </svg>
   );

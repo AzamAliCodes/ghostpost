@@ -16,7 +16,6 @@ export function HeroStamp({ path, shell, date }: { path: string; shell: ShellSpe
           <div className={s.stampFrame}>
             <div className={s.stampTop}>
               <span className={s.denomination} aria-hidden="true">404</span>
-              <span className={s.serial} aria-hidden="true">No. {shell.serial}</span>
             </div>
             <div className={s.stampShellBox} data-hero-shell>
               <Shell spec={shell} className={s.stampShell} title={`${shell.name}, the empty home of ${path}`} />
