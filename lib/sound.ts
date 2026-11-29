@@ -190,9 +190,20 @@ export function play(name: SoundName, arg = 0) {
   // The audio engine starts asynchronously after the first click. Wait for it
   // instead of dropping the sound (this is why the first bell used to be silent).
   if (ctx.state !== "running") {
-    void ctx.resume().then(() => play(name, arg));
+    // Try once to wake the audio engine, then give up quietly. Never call play()
+    // again from here: if the browser keeps audio paused, that would loop forever
+    // and freeze the page.
+    const c = ctx;
+    void c.resume().then(() => {
+      if (c.state === "running" && on) run(name, arg);
+    }, () => {});
     return;
   }
+  run(name, arg);
+}
+
+function run(name: SoundName, arg: number) {
+  if (!ctx) return;
   const now = ctx.currentTime;
   const prev = last[name] ?? -1;
   if (now - prev < 0.04) return;
@@ -240,14 +251,14 @@ function loadClip(url: string) {
 export function playClip(url: string, volume = 0.9) {
   if (!on || !ctx) return;
   void Promise.all([loadClip(url), ctx.state === "running" ? null : ctx.resume()]).then(([buf]) => {
-    if (!buf || !ctx || !out || !on) return;
+    if (!buf || !ctx || !out || !on || ctx.state !== "running") return;
     const src = ctx.createBufferSource();
     src.buffer = buf;
     const g = ctx.createGain();
     g.gain.value = volume;
     src.connect(g).connect(out);
     src.start();
-  });
+  }, () => {});
 }
 
 export const CLIPS = { woo: "/sounds/ghost-woo.mp3", laugh: "/sounds/ghost-laugh.mp3" } as const;

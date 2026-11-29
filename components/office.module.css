@@ -106,7 +106,7 @@
 .burst { position: fixed; inset: 0; z-index: 50; pointer-events: none; overflow: hidden; }
 .burstGhost { position: absolute; left: 50%; top: 50%; width: clamp(5.5rem, 16vmin, 10rem); height: auto;
   margin: calc(clamp(5.5rem, 16vmin, 10rem) / -2); opacity: 0;
-  filter: drop-shadow(4px 6px 0 rgba(84, 36, 48, 0.25));
+  will-change: transform, opacity;
   animation: burst 3s cubic-bezier(.2, .9, .3, 1) both; }
 @keyframes burst {
   0% { opacity: 0; transform: translate(0, 0) scale(0.2) rotate(0); }
