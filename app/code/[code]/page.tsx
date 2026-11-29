@@ -15,6 +15,7 @@ import { SaveStamp } from "@/components/SaveStamp";
 import { SoundToggle } from "@/components/SoundToggle";
 import { LangSwitch } from "@/components/LangSwitch";
 import { CodeIntro } from "@/components/CodeIntro";
+import { GhostBurst } from "@/components/GhostBurst";
 import s from "@/components/office.module.css";
 
 // The page behind /200, /418, /503 and every other status code. proxy.ts
@@ -56,6 +57,8 @@ export default async function CodePage({ params }: { params: Promise<{ code: str
         </main>
       </div>
       <CodeIntro code={code} label={label} />
+      {/* the Boo blast comes once the stamp intro has floated away */}
+      <GhostBurst />
     </OfficeProvider>
   );
 }

@@ -272,3 +272,13 @@
   border: 0.8px solid var(--bar-line); border-radius: 6px; overflow: hidden; }
 .savePreview img { width: 100%; height: auto; display: block; }
 .saveActions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+
+/* Ask the ghost: the answer types into the bubble while the ghost talks */
+.caret { display: inline-block; width: 0.5em; height: 1em; margin-left: 0.15em; vertical-align: -0.12em;
+  background: currentColor; opacity: 0.5; animation: blink 0.8s steps(2) infinite; }
+@keyframes blink { to { opacity: 0; } }
+.ghostWrap[data-talking] .ghostImg { transform-origin: 50% 90%; animation: talk 0.3s ease-in-out infinite alternate; }
+@keyframes talk { from { transform: none; } to { transform: scale(1.03, 0.97) rotate(-1.2deg); } }
+@media (prefers-reduced-motion: reduce) { .ghostWrap[data-talking] .ghostImg, .caret { animation: none; } }
+:global(html[data-calm]) .ghostWrap[data-talking] .ghostImg { animation: none; }
+.untyped { visibility: hidden; }

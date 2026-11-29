@@ -1,3 +1,4 @@
+import { afterIntro } from "./intro";
 // Every sound in the office, synthesised with Web Audio. No audio files.
 // Silent until enable() is called from a click or key press.
 // Master gain 0.7; one sound per channel with a 40 ms minimum gap.
@@ -280,7 +281,10 @@ let greeted = false;
 export function greetOnce() {
   if (greeted || !on) return;
   greeted = true;
-  playClip(CLIPS.woo);
-  window.setTimeout(() => playClip(CLIPS.laugh, 0.8), 1100);
+  // on code pages, wait for the stamp intro to go so the sound lands with the blast
+  afterIntro(() => {
+    playClip(CLIPS.woo);
+    window.setTimeout(() => playClip(CLIPS.laugh, 0.8), 1100);
+  });
 }
 export const hasGreeted = () => greeted;

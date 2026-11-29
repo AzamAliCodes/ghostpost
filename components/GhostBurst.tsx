@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { GHOSTS } from "@/lib/ghosts";
+import { afterIntro } from "@/lib/intro";
 import s from "./office.module.css";
 
 // The first two seconds: every ghost in the office pops out of the middle,
@@ -20,15 +21,25 @@ export function GhostBurst() {
   // Once per real page load (first visit or refresh), not on every click between
   // pages; and again when sound is switched on, so the first thing you hear is the burst.
   useEffect(() => {
-    const play = () => {
-      if (!still()) setRun((r) => r + 1);
+    let live = true;
+    const play = (first = false) => {
+      if (still()) return;
+      // never under a code page's stamp intro: start the moment it has gone
+      afterIntro(() => {
+        // marked only when it really plays (React's dev mode mounts twice and
+        // drops the first mount, so marking earlier would skip the blast)
+        if (!live || (first && burstThisLoad)) return;
+        if (first) burstThisLoad = true;
+        setRun((r) => r + 1);
+      });
     };
-    if (!burstThisLoad) {
-      burstThisLoad = true;
-      play();
-    }
-    window.addEventListener("ghost-burst", play);
-    return () => window.removeEventListener("ghost-burst", play);
+    if (!burstThisLoad) play(true);
+    const onEvent = () => play();
+    window.addEventListener("ghost-burst", onEvent);
+    return () => {
+      live = false;
+      window.removeEventListener("ghost-burst", onEvent);
+    };
   }, [still]);
 
   // Clear the ghosts once they have flown away.

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { localPostmark } from "@/lib/dates";
+import { introDone, introShowing } from "@/lib/intro";
 import s from "./office.module.css";
 
 // Status-code pages open with their stamp, big, on the peach background, and
@@ -12,16 +13,35 @@ import s from "./office.module.css";
 export function CodeIntro({ code, label }: { code: number; label: string }) {
   const [gone, setGone] = useState(false);
   const [date, setDate] = useState("");
+  const layer = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setDate(localPostmark());
-    const id = window.setTimeout(() => setGone(true), 2100);
-    return () => window.clearTimeout(id);
+    introShowing(); // the Boo (blast + sound) waits for this intro to go
+    let cancelled = false;
+    const finish = () => {
+      if (cancelled) return;
+      introDone();
+      setGone(true);
+    };
+    // Follow the real CSS fade, so the Boo starts the moment the stamp is gone
+    // (however late the page's JavaScript woke up). No fade running (reduced
+    // motion, or it already ended): done now.
+    const fade = layer.current
+      ?.getAnimations()
+      .find((a) => String((a as CSSAnimation).animationName ?? "").includes("introOut"));
+    if (fade) void fade.finished.then(finish, finish);
+    else finish();
+    const safety = window.setTimeout(finish, 4000);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(safety);
+    };
   }, []);
 
   if (gone) return null;
   return (
-    <div className={s.codeIntro} aria-hidden="true">
+    <div ref={layer} className={s.codeIntro} aria-hidden="true">
       {/* the stamp and its postmark, on peach, like the 404 page's stamp */}
       <div className={s.codeIntroStamps}>
         <div className={s.codeIntroStamp}>

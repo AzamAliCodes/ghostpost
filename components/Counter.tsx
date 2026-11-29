@@ -17,7 +17,7 @@ const DRAG_START = 6;
 
 // The counter: the page's ghost (left behind at the old address) and a letter
 // rack with three labelled cubbies, best guess first.
-// - Ask the ghost: the guess drifts out as text and the best cubby lights up.
+// - Ask the ghost: it reads out what this code means (typed into its bubble) and the Home cubby lights up.
 // - Send the ghost home: drag it into a cubby, or arrows + Enter, or the button.
 // Before hydration (and with JS off) every cubby is a plain link.
 export function Counter({
@@ -36,7 +36,7 @@ export function Counter({
   details?: string;
 }) {
   const router = useRouter();
-  const { t, lang, path, best, confident, visit, listen, setListen, still } = useOffice();
+  const { t, lang, path, best, visit, listen, setListen, still, soundOn } = useOffice();
   const [mounted, setMounted] = useState(false);
   const [selected, setSelected] = useState(0);
   const [target, setTarget] = useState<number | null>(null);
@@ -46,6 +46,8 @@ export function Counter({
   const [giggle, setGiggle] = useState(0);
   const [lightMsg, setLightMsg] = useState("");
   const [announce, setAnnounce] = useState("");
+  const [typed, setTyped] = useState(0); // words of the answer shown so far
+  const [talking, setTalking] = useState(false);
   const ghost = useRef<HTMLDivElement>(null);
   const rack = useRef<HTMLDivElement>(null);
   const cubbies = useRef<(HTMLAnchorElement | null)[]>([]);
@@ -54,7 +56,7 @@ export function Counter({
 
   const name = (i: number) => routeTitle(t, destinations[i].href, destinations[i].title);
   const place = routeTitle(t, best.href, best.title);
-  // What drifts out when you ask: on code pages and the 404, what the code means.
+  // What the ghost says when you ask: on code pages and the 404, what the code means.
   const said = details ?? t.whisper(place);
   const seed = fnv1a(path);
   const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
@@ -87,25 +89,58 @@ export function Counter({
     return () => window.removeEventListener("pointermove", onMove);
   }, [still]);
 
-  // ---- the lantern ----
+  // ---- Ask the ghost: the answer types into the bubble and is read aloud ----
+  const words = said.split(" ");
+  const hush = () => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    setTalking(false);
+  };
+  const speak = (text: string) => {
+    if (!sound.isOn() || !("speechSynthesis" in window)) return;
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const voices = synth.getVoices().filter((v) => v.lang.toLowerCase().startsWith("en"));
+    // a light, friendly voice if there is one; otherwise the default English voice
+    u.voice = voices.find((v) => /female|zira|samantha|aria|jenny|google uk english female/i.test(v.name)) ?? voices[0] ?? null;
+    u.lang = u.voice?.lang ?? "en-US";
+    u.rate = 0.92;
+    u.pitch = 1.45; // a little higher and floatier: a small ghost
+    u.onstart = () => setTalking(true);
+    u.onend = u.onerror = () => setTalking(false);
+    synth.speak(u);
+  };
   const light = () => {
     timers.current.forEach((id) => window.clearTimeout(id));
     timers.current = [];
+    hush();
     setLightMsg("");
     sound.play("crackle");
     setSelected(0);
+    setListen("listening");
     if (still()) {
       setListen("heard");
-      setLightMsg(details ?? t.srWhisper(place));
+      setTyped(words.length);
+      setLightMsg(said);
+      speak(said);
       return;
     }
-    setListen("listening");
-    later(() => sound.play("chime"), 350);
+    setTyped(0);
+    later(() => sound.play("chime"), 300);
     later(() => {
       setListen("heard");
-      setLightMsg(details ?? t.srWhisper(place));
-    }, LIGHT_MS);
+      setLightMsg(said);
+      speak(said);
+      // the words appear at about the pace they are spoken
+      words.forEach((_, i) => later(() => setTyped(i + 1), i * 190));
+    }, 450);
   };
+
+  // stop talking when sound is turned off or the page goes away
+  useEffect(() => {
+    if (!soundOn) hush();
+  }, [soundOn]);
+  useEffect(() => () => hush(), []);
 
   // ---- delivery ----
   const reset = useCallback(() => {
@@ -262,16 +297,17 @@ export function Counter({
       <section className={s.stage} aria-label="The ghost of this page" data-light={listen}>
         <div className={s.bubble}>
           <p className={`copy ${s.bubbleText}`}>
-            {heard ? (
-              confident ? (
-                <>
-                  {t.guessHigh.before}
-                  <strong>{place}</strong>
-                  {t.guessHigh.after}
-                </>
-              ) : (
-                t.guessLow
-              )
+            {listen !== "idle" ? (
+              <>
+                {words.slice(0, typed).join(" ")}
+                {typed < words.length && (
+                  <>
+                    <span className={s.caret} aria-hidden="true" />
+                    {/* the rest is laid out but invisible, so the bubble doesn't grow while typing */}
+                    <span className={s.untyped} aria-hidden="true">{" " + words.slice(typed).join(" ")}</span>
+                  </>
+                )}
+              </>
             ) : (
               greeting ?? t.greet[Math.min(visit, 3) - 1]
             )}
@@ -290,6 +326,7 @@ export function Counter({
             }
           }}
           className={`${s.ghostWrap} ${drag ? s.dragging : ""} ${flight ? s.flying : ""}`}
+          data-talking={talking || undefined}
           style={{ ...ghostStyle, ["--delay" as string]: `${-(seed % 3000)}ms` }}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -326,28 +363,6 @@ export function Counter({
           {listen === "idle" ? t.listen : t.listenAgain}
         </button>
 
-        {listen !== "idle" && (
-          <p className={`note ${s.whisper}`} aria-hidden={listen === "listening" || undefined}>
-            {listen === "listening"
-              ? Array.from(said).map((c, i, all) => (
-                  <span
-                    key={i}
-                    className={s.drift}
-                    style={
-                      {
-                        "--dx": `${60 + ((i * 37) % 13) * 6}px`,
-                        "--dy": `${-60 - ((i * 23) % 9) * 10}px`,
-                        "--r": `${((i * 53) % 9) * 12 - 48}deg`,
-                        animationDelay: `${Math.round((i / all.length) * 900)}ms`,
-                      } as React.CSSProperties
-                    }
-                  >
-                    {c}
-                  </span>
-                ))
-              : said}
-          </p>
-        )}
         <p className={s.srOnly} aria-live="polite">
           {lightMsg}
         </p>
