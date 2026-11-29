@@ -12,7 +12,7 @@ When a page moves, it sometimes leaves a ghost behind. A broken link is where yo
 
 ## What happens on a missing page
 
-- **The way home comes first.** A plain explanation ("Nothing lives at /your/path anymore…"), a **Take me home** link and an address search sit at the top from the first paint. They work with JavaScript off and in a fresh tab with no history.
+- **The way home comes first.** A plain explanation ("Nothing lives at /your/path anymore…"), a **Take me home** link sit at the top from the first paint. They work with JavaScript off and in a fresh tab with no history.
 - **A burst of ghosts.** When the site loads (or you refresh), every ghost pops out of the middle with a big "Boo!" and floats away. Moving between pages doesn't repeat it. Turning sound on replays it with a "wooo" and a laugh. Skipped with reduced motion.
 - **One ghost per address.** Any broken link meets the lantern ghost by default. The eight addresses on the Stamps page each have their own ghost, and opening one shows that same ghost on the page and on its stamp. Every real page and letter has its own ghost too.
 - **A 404 stamp is pinned to the card,** with a round postmark that prints your path and today's date. It swings when you hover it.
@@ -38,8 +38,10 @@ Requires Node 20 or later. Stack: Next.js 16 (App Router, Turbopack), React 19, 
 - `skipTrailingSlashRedirect` is on, so `/deep/missing/route/` also answers 404 directly instead of a 308 first.
 - `proxy.ts` (Next 16's name for middleware) copies the requested path into an `x-lost-path` request header. `not-found.tsx` is a server component that reads it, so the explanation, stamp, postmark and guesses are all in the first HTML.
 - The proxy skips `/_next/`, `favicon.ico`, `sw.js` and `robots.txt`, and every asset URL is absolute, so CSS, JS, fonts, images and the favicon load with 200 even from a nested missing path.
+- **Every real HTTP status code has a page.** Any address like `/401`, `/429` or `/502` answers with that exact code and a page in the site's style (a stamp, a round postmark with the code and the visitor's date, a ghost, a one-line note, Take me home). Redirect codes redirect; codes that can't carry a page (1xx, 204, 205, 304) and unknown numbers show the normal 404. This is handled in `proxy.ts` with `lib/httpCodes.ts`; `/404` itself always shows the ghost 404 page.
 - Every page shows its real status code on a small stamp: 200 on real pages, 404 on missing ones, and 500 on the error page (`app/error.tsx`), which looks like the rest of the site.
-- Real pages that return 200: `/`, `/letters`, `/stamps`, `/about` (who we are, hours and contact in one page), `/lookup`.
+- **Home is the stamp wall:** one stamp per HTTP status code, and each one opens a page that really answers with that code: `/200`, `/301` (to /), `/302` (to the About section), `/400`, `/403`, `/404`, `/410`, `/418`, `/500`, `/503`. Hover or focus a stamp to flip it and read its ghost's note. Every round postmark shows the page's own code and the visitor's date.
+- Real pages that return 200: `/` (the whole site: stamp wall plus a short About section).
 
 ### Verify it
 
@@ -64,14 +66,14 @@ Similarity uses optimal string alignment, so a swapped pair of letters costs one
 
 ## Accessibility
 
-- Skip link, landmarks, one `h1`, and a logical Tab order: skip link, language, sound, Take me home, search, the ghost (poke), Ask the ghost, the boxes, Send, Save.
+- Skip link, landmarks, one `h1`, and a logical Tab order: skip link, language, sound, Take me home, the ghost (poke), Ask the ghost, the boxes, Send, Save.
 - The boxes are a radio group (arrow keys move, Enter sends), and dragging the ghost is never the only way. "Start over" and Escape bring the ghost back.
 - `aria-live` announces the ghost's guess and the delivery. The ghost image has alt text, and decorative SVGs are hidden from screen readers.
 - Body text is ink `#542430` on paper `#fff2cf` (11.28:1).
 - The focus ring is a 2.4px ink outline, and touch targets are at least 44px.
 - `prefers-reduced-motion` and reduced motion stops the opening burst, float, wiggle and drift, and the ghost goes home without flying.
-- Sound is off until you press "Sound: on". Every sound has a visual equivalent, and all audio stops when you leave the page.
-- With JavaScript off, the explanation, Home, search, stamp and the three guesses (as plain links) all still work. Hindi blocks set their own `lang`.
+- Sound is switched on by default but stays silent until your first click or key press (no audio ever plays on load). The first click plays the Boo; the speaker button in the corner mutes it, and that choice is remembered. Every sound has a visual equivalent, and all audio stops when you leave the page.
+- With JavaScript off, the explanation, Home, stamp and the three guesses (as plain links) all still work. Hindi blocks set their own `lang`.
 
 ## Performance
 

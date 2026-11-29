@@ -55,6 +55,7 @@ export function OfficeProvider({ path, best, confident, today, children }: Props
   const [stamps, setStamps] = useState<StampRecord[]>([]);
   const [notes, setNotes] = useState<string[]>([]);
   const [listen, setListen] = useState<ListenState>("idle");
+  const soundOnRef = useRef(false);
 
   // After mount: read what this browser remembers. Never during render.
   useEffect(() => {
@@ -73,11 +74,12 @@ export function OfficeProvider({ path, best, confident, today, children }: Props
     // The old "Less motion" toggle is gone; clear any value it left behind so the
     // opening burst is not silently skipped. The OS reduced-motion setting still applies.
     if (saved.calm) save({ calm: false });
-    if (saved.sound) {
-      // The visitor switched sound on before: greet them with the Boo sound on
-      // every load (refresh too). If the browser still blocks audio until a
-      // click, their first click anywhere plays it instead.
+    // Sound is on by default. Nothing plays until the visitor's first click or
+    // key press (browsers and the hackathon rules both require that); that first
+    // click plays the Boo. Muting is remembered.
+    if (saved.sound !== false) {
       setSoundOn(true);
+      soundOnRef.current = true;
       let greeted = false;
       const greet = () => {
         if (greeted) return;
@@ -86,18 +88,26 @@ export function OfficeProvider({ path, best, confident, today, children }: Props
         sound.startAmbient();
         if (saved.visits === 3) window.setTimeout(() => sound.play("postmaster"), 2400);
       };
-      void sound.tryAutostart().then((ok) => {
-        if (ok) greet();
-      });
-      const wake = () => {
+      // Only if the visitor chose "on" themselves before: try to greet on load.
+      if (saved.sound === true) {
+        void sound.tryAutostart().then((ok) => {
+          if (ok) greet();
+        });
+      }
+      const wake = (e: Event) => {
+        // A click on the sound button itself means "mute", not "play".
+        if ((e.target as Element | null)?.closest?.("[data-sound-toggle]")) return;
+        window.removeEventListener("pointerdown", wake, true);
+        window.removeEventListener("keydown", wake, true);
+        if (!soundOnRef.current) return;
         sound.enable();
         // Sound was blocked on load (browsers do this after a refresh): replay the
         // Boo blast with its sound on this first click instead.
         if (!sound.hasGreeted()) window.dispatchEvent(new Event("ghost-burst"));
         greet();
       };
-      window.addEventListener("pointerdown", wake, { once: true, capture: true });
-      window.addEventListener("keydown", wake, { once: true, capture: true });
+      window.addEventListener("pointerdown", wake, true);
+      window.addEventListener("keydown", wake, true);
       return () => {
         window.removeEventListener("pointerdown", wake, true);
         window.removeEventListener("keydown", wake, true);
@@ -137,11 +147,13 @@ export function OfficeProvider({ path, best, confident, today, children }: Props
   }, []);
 
   const toggleSound = useCallback(() => {
-    if (sound.isOn()) {
+    if (soundOnRef.current) {
+      soundOnRef.current = false;
       sound.mute();
       setSoundOn(false);
       save({ sound: false });
     } else {
+      soundOnRef.current = true;
       sound.enable();
       setSoundOn(true);
       save({ sound: true });

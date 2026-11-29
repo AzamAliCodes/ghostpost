@@ -28,10 +28,24 @@ jobs:
           check /x.html 404
           check /deep/missing/route/ 404
           check / 200
-          check /letters 200
-          check /stamps 200
-          check /about 200
           check /favicon.ico 200
+          # the stamp wall: one real status code per stamp
+          check /200 200
+          check /301 301
+          check /302 302
+          check /400 400
+          check /403 403
+          check /404 404
+          check /410 410
+          check /418 418
+          check /500 500
+          check /503 503
+          # any real status code gets a page that answers with it
+          check /401 401
+          check /429 429
+          check /502 502
+          check /100 404
+          check /999 404
           # CSS, JS and fonts referenced from a nested missing path must still load
           # (CSS is inlined into the HTML, so the font URLs live in its <style> block).
           for a in $(curl -s "$SITE/deep/lost/page" | grep -oE '/_next/static/[^"()]+\.(css|js|woff2)' | sort -u); do

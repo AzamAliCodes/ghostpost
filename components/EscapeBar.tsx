@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useOffice } from "./OfficeContext";
 import s from "./office.module.css";
 
-// Plain explanation, Home and address search. Server-rendered in English, so it
-// works with JS off and in a fresh tab: real hrefs and a GET form, no history.back().
+// Plain explanation and a Home link. Server-rendered in English, so it
+// works with JS off and in a fresh tab: a real href, no history.back().
 export function EscapeBar({ stamp }: { stamp?: React.ReactNode }) {
   const { path, t, lang } = useOffice();
   // A pencil squiggle under the last word of the headline.
@@ -30,11 +30,6 @@ export function EscapeBar({ stamp }: { stamp?: React.ReactNode }) {
       </p>
       <nav className={s.ways} aria-label="Ways out">
         <Link className={`button ${s.homeLink}`} href="/">{t.home}</Link>
-        <form className={s.search} action="/lookup" method="get" role="search">
-          <label htmlFor="lookup-q" className={s.srOnly}>{t.searchLabel}</label>
-          <input id="lookup-q" name="q" type="search" placeholder={t.searchPlaceholder} autoComplete="off" />
-          <button className="button" type="submit">{t.searchButton}</button>
-        </form>
       </nav>
     </section>
   );

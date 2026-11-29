@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as sound from "@/lib/sound";
 import { load, save } from "@/lib/storage";
 import s from "./office.module.css";
@@ -11,27 +11,31 @@ import s from "./office.module.css";
 // the ghost greets you straight away.
 export function PageSound() {
   const [on, setOn] = useState(false);
+  const onRef = useRef(false);
 
   useEffect(() => {
-    if (!load().sound) return;
+    // Sound is on by default (silent until the first click); muting is remembered.
+    const pref = load().sound;
+    if (pref === false) return;
     setOn(true);
-    // Sound was switched on before: play the Boo sound with the burst, once per
-    // page load (first visit or refresh), not on every click between pages.
-    // If the browser blocks audio until a click, the first click plays it.
+    onRef.current = true;
+    // Play the Boo sound once per page load, not on every click between pages.
     const greet = () => sound.greetOnce();
-    const wake = () => {
-      sound.enable();
-      // The browser blocked sound on load (it does after a refresh): replay the
-      // Boo blast with its sound on this first click instead.
-      if (!sound.hasGreeted()) window.dispatchEvent(new Event("ghost-burst"));
-      greet();
+    const wake = (e: Event) => {
+      // A click on the sound button itself means "mute", not "play".
+      if ((e.target as Element | null)?.closest?.("[data-sound-toggle]")) return;
       window.removeEventListener("pointerdown", wake, true);
       window.removeEventListener("keydown", wake, true);
+      if (!onRef.current) return;
+      sound.enable();
+      // Sound could not start on load: replay the Boo blast with its sound now.
+      if (!sound.hasGreeted()) window.dispatchEvent(new Event("ghost-burst"));
+      greet();
     };
-    if (!sound.hasGreeted()) void sound.tryAutostart().then((ok) => (ok ? greet() : undefined));
-    else sound.enable();
-    window.addEventListener("pointerdown", wake, { once: true, capture: true });
-    window.addEventListener("keydown", wake, { once: true, capture: true });
+    // Only if the visitor chose "on" themselves before: try to greet on load.
+    if (pref === true && !sound.hasGreeted()) void sound.tryAutostart().then((ok) => (ok ? greet() : undefined));
+    window.addEventListener("pointerdown", wake, true);
+    window.addEventListener("keydown", wake, true);
     return () => {
       window.removeEventListener("pointerdown", wake, true);
       window.removeEventListener("keydown", wake, true);
@@ -40,12 +44,14 @@ export function PageSound() {
   }, []);
 
   const toggle = () => {
-    if (sound.isOn()) {
+    if (onRef.current) {
+      onRef.current = false;
       sound.mute();
       setOn(false);
       save({ sound: false });
       return;
     }
+    onRef.current = true;
     sound.enable();
     setOn(true);
     save({ sound: true });
@@ -55,7 +61,7 @@ export function PageSound() {
   };
 
   return (
-    <button type="button" className={`button ${s.soundBtn}`} aria-pressed={on} onClick={toggle}>
+    <button type="button" data-sound-toggle className={`button ${s.soundBtn}`} aria-pressed={on} onClick={toggle}>
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
         <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
         {on ? (

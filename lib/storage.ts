@@ -24,7 +24,8 @@ export function load(): Saved {
       visits: typeof v.visits === "number" ? v.visits : 0,
       stamps: Array.isArray(v.stamps) ? v.stamps.filter((s) => s && typeof s.path === "string").slice(0, 40) : [],
       lang: v.lang === "hi" || v.lang === "en" ? v.lang : undefined,
-      sound: v.sound === true,
+      // undefined = never chosen (sound starts on, silent until the first click)
+      sound: typeof v.sound === "boolean" ? v.sound : undefined,
       calm: v.calm === true,
       notes: Array.isArray(v.notes) ? v.notes.filter((n) => typeof n === "string").slice(0, 20) : [],
     };

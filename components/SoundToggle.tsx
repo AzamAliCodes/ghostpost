@@ -8,7 +8,7 @@ import s from "./office.module.css";
 export function SoundToggle() {
   const { t, lang, soundOn, toggleSound } = useOffice();
   return (
-    <button type="button" className={`button ${s.soundBtn}`} aria-pressed={soundOn} onClick={toggleSound} lang={lang}>
+    <button type="button" data-sound-toggle className={`button ${s.soundBtn}`} aria-pressed={soundOn} onClick={toggleSound} lang={lang}>
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
         <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
         {soundOn ? (
