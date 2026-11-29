@@ -8,8 +8,22 @@ import { hasPage } from "@/lib/statuses";
 //    /404 and unknown numbers fall through to the normal ghost 404 page.
 // 2) Everything else: copy the requested path into a header so the
 //    server-rendered 404 (app/not-found.tsx) can show it without JavaScript.
+// 3) Once per browser, the first page it loads also clears its HTTP cache.
+//    Earlier versions sent /301 and /308 as permanent redirects, which browsers
+//    remember forever; clearing the cache once lets those pages open again.
 // (PRD names this middleware.ts; Next 16 calls it proxy.)
+const CLEARED = "gpo_cache_v2";
+
 export function proxy(req: NextRequest) {
+  const res = route(req);
+  if (req.headers.get("sec-fetch-dest") === "document" && !req.cookies.has(CLEARED)) {
+    res.headers.set("Clear-Site-Data", '"cache"');
+    res.cookies.set(CLEARED, "1", { maxAge: 60 * 60 * 24 * 365, path: "/", sameSite: "lax" });
+  }
+  return res;
+}
+
+function route(req: NextRequest) {
   const m = /^\/(\d{3})\/?$/.exec(req.nextUrl.pathname);
   if (m) {
     const code = Number(m[1]);
