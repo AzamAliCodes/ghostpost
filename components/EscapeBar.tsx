@@ -6,13 +6,14 @@ import s from "./office.module.css";
 
 // Plain explanation, Home and address search. Server-rendered in English, so it
 // works with JS off and in a fresh tab: real hrefs and a GET form, no history.back().
-export function EscapeBar() {
+export function EscapeBar({ stamp }: { stamp?: React.ReactNode }) {
   const { path, t, lang } = useOffice();
   // A pencil squiggle under the last word of the headline.
   const words = t.headline.split(" ");
   const last = words.pop();
   return (
     <section className={`card ${s.escape}`} aria-labelledby="lost-heading" lang={lang}>
+      {stamp}
       <h1 id="lost-heading" className="headline">
         {words.join(" ")}{" "}
         <span className={s.squiggle}>

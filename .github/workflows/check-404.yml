@@ -30,7 +30,7 @@ jobs:
           check / 200
           check /letters 200
           check /stamps 200
-          check /tide-chart 200
+          check /hours 200
           check /about 200
           check /contact 200
           check /favicon.ico 200

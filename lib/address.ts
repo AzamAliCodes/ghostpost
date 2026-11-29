@@ -1,7 +1,7 @@
 // Turns a lost path into a pencilled street address.
 //   /blog/old-post        -> "Old Post, Blog Lane"
 //   /deep/lost/page       -> "Page, Lost Lane, Deep"
-//   /ghost                -> "Ghost, Tidepool"
+//   /ghost                -> "Ghost, Old Town"
 
 const titleCase = (s: string) =>
   s
@@ -17,9 +17,9 @@ export function toAddress(path: string): string {
     .split("/")
     .map(titleCase)
     .filter(Boolean);
-  if (parts.length === 0) return "No address, Tidepool";
+  if (parts.length === 0) return "No address, Old Town";
   const [house, street, ...rest] = parts.reverse();
-  if (!street) return `${house}, Tidepool`;
+  if (!street) return `${house}, Old Town`;
   return [house, `${street} Lane`, ...rest].join(", ");
 }
 

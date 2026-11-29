@@ -19,8 +19,8 @@ const site =
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),
-  description: "Return to Shell: the Tidepool Forwarding Office, where every broken link grows its own shell.",
-  openGraph: { siteName: "Return to Shell", title: "Return to Shell · this page moved", type: "website" },
+  description: "Return to Sender: every broken link leaves a ghost behind. Help it get home.",
+  openGraph: { siteName: "Return to Sender", title: "Return to Sender · this page moved", type: "website" },
 };
 
 export const viewport: Viewport = { themeColor: "#f5c3b2" };

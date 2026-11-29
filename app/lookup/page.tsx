@@ -5,10 +5,9 @@ import { rankRoutes } from "@/lib/match";
 import { ledger } from "@/lib/ledger";
 import s from "@/components/site.module.css";
 
-export const metadata: Metadata = { title: "Look up an address · Tidepool Forwarding Office" };
+export const metadata: Metadata = { title: "Find a page · Ghost Post Office" };
 
-// The address search from the 404's escape bar. A plain GET form, so it
-// works with JavaScript off.
+// The search from the 404 page. A plain GET form, so it works with JavaScript off.
 export default async function Lookup({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
   const raw = (await searchParams).q;
   const q = (Array.isArray(raw) ? raw[0] : raw ?? "").slice(0, 80).trim();
@@ -16,20 +15,20 @@ export default async function Lookup({ searchParams }: { searchParams: Promise<{
   const list = found.length ? found : ledger;
 
   return (
-    <SitePage eyebrow="Address book" title="Look up an address">
+    <SitePage title="Find a page">
       <form action="/lookup" method="get" role="search" className={s.lookupForm}>
-        <label htmlFor="q" className="tag">Look up an address</label>
+        <label htmlFor="q" className={s.srOnly}>Find a page</label>
         <span className={s.lookupRow}>
           <input id="q" name="q" type="search" defaultValue={q} placeholder="letters, stamps, about…" />
-          <button className="button" type="submit">Look up</button>
+          <button className="button" type="submit">Search</button>
         </span>
       </form>
-      {q && !found.length && <p className="note">Nobody by that name lives here. Here is every address in town.</p>}
-      {q && found.length > 0 && <p className="note">Closest addresses to “{q}”, best first.</p>}
-      <ul className={s.letters}>
+      {q && !found.length && <p className="copy">No page called that. Here are all of them.</p>}
+      {q && found.length > 0 && <p className="copy">Closest to “{q}”:</p>}
+      <ul className={s.links}>
         {list.map((r) => (
-          <li key={r.href} className={s.letter}>
-            <Link className="exit" href={r.href}>{r.title}</Link> <span className="copy">· {r.blurb}</span>
+          <li key={r.href}>
+            <Link href={r.href}>{r.title}</Link> <span>{r.blurb}</span>
           </li>
         ))}
       </ul>

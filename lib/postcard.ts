@@ -1,5 +1,5 @@
 // "Save my stamp": draws the visitor's own 404 stamp as a 1200x630 PNG postcard.
-// Built from the shell SVG already on the page; system fonts only, no network.
+// Built from the ghost image (as a data URL); system fonts only, no network.
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -26,9 +26,9 @@ function headLines(h: string): string[] {
   return [words.slice(0, cut).join(" "), words.slice(cut).join(" ")];
 }
 
-export function postcardSvg(opts: { shellSvg: string; path: string; shellName: string; date: string; headline: string; office: string }) {
-  const { path, shellName, date, headline, office } = opts;
-  const shell = opts.shellSvg.replace("<svg", '<svg x="150" y="150" width="300" height="300"');
+export function postcardSvg(opts: { ghost: string; path: string; address: string; date: string; headline: string; office: string }) {
+  const { path, address, date, headline, office } = opts;
+  const shell = `<image href="${opts.ghost}" x="120" y="150" width="340" height="340"/>`;
   const sx = 90, sy = 70, sw = 420, sh = 500;
   const short = path.length > 30 ? `${path.slice(0, 29)}…` : path;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
@@ -40,7 +40,6 @@ export function postcardSvg(opts: { shellSvg: string; path: string; shellName: s
   <rect x="${sx + 22}" y="${sy + 22}" width="${sw - 44}" height="${sh - 44}" fill="none" stroke="#ad6960" stroke-width="2" stroke-dasharray="7 5"/>
   <text x="${sx + 44}" y="${sy + 100}" font-family="Georgia, serif" font-weight="700" font-size="64" fill="#542430">404</text>
   ${shell}
-  <text x="${sx + sw / 2}" y="${sy + sh - 74}" text-anchor="middle" font-family="Courier New, monospace" font-weight="700" font-size="17" fill="#542430">${esc(shellName)}</text>
   <text x="${sx + sw / 2}" y="${sy + sh - 44}" text-anchor="middle" font-family="Courier New, monospace" font-weight="700" font-size="14" letter-spacing="2" fill="#542430">404 · TIDEPOOL FORWARDING OFFICE</text>
 </g>
 <g transform="translate(470 120) rotate(14)" fill="none" stroke="#542430" stroke-width="3">
@@ -52,7 +51,7 @@ export function postcardSvg(opts: { shellSvg: string; path: string; shellName: s
 <text x="620" y="190" font-family="Georgia, serif" font-weight="700" font-size="58" fill="#542430">${headLines(headline).map((l, i) => `<tspan x="620" dy="${i ? 64 : 0}">${esc(l)}</tspan>`).join("")}</text>
 <rect x="620" y="285" width="${Math.min(500, 24 + short.length * 15)}" height="44" rx="6" fill="#fff2cf" stroke="#542430" stroke-opacity=".3"/>
 <text x="632" y="314" font-family="Courier New, monospace" font-size="24" fill="#542430">${esc(short)}</text>
-<text x="620" y="380" font-family="Georgia, serif" font-size="26" fill="#542430"><tspan x="620">A ${esc(shellName)}</tspan><tspan x="620" dy="34">grew from this address.</tspan></text>
+<text x="620" y="380" font-family="Georgia, serif" font-size="26" fill="#542430"><tspan x="620">Last seen at</tspan><tspan x="620" dy="34">${esc(address)}</tspan></text>
 <text x="620" y="560" font-family="Courier New, monospace" font-weight="700" font-size="18" letter-spacing="3" fill="#542430">${esc(office.toUpperCase())}</text>
 </svg>`;
 }

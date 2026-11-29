@@ -1,10 +1,10 @@
 "use client";
 
-import { forwardRef, useImperativeHandle, useMemo, useRef } from "react";
-import { growShell } from "@/lib/shell";
+import { forwardRef, useImperativeHandle, useRef } from "react";
+import { fnv1a } from "@/lib/hash";
+import { ghostFor } from "@/lib/ghosts";
 import * as sound from "@/lib/sound";
 import { useOffice } from "./OfficeContext";
-import { Shell } from "./Shell";
 import s from "./office.module.css";
 
 export type AlbumHandle = { open: () => void };
@@ -22,7 +22,7 @@ export const StampAlbum = forwardRef<AlbumHandle, { returnFocus: () => void }>(f
     },
   }));
 
-  const grown = useMemo(() => stamps.map((st) => ({ ...st, spec: growShell(st.path) })), [stamps]);
+  const grown = stamps;
 
   return (
     <dialog
@@ -58,7 +58,8 @@ export const StampAlbum = forwardRef<AlbumHandle, { returnFocus: () => void }>(f
             {grown.map((st) => (
               <li key={st.path} className={s.miniStampCard}>
                 <span className={s.miniDenom} aria-hidden="true">404</span>
-                <Shell spec={st.spec} className={s.miniShell} title={st.spec.name} />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={ghostFor(st.path).small} width={200} height={200} alt="" className={s.miniShell} style={{ transform: `rotate(${(fnv1a(st.path) % 21) - 10}deg)` }} />
                 <span className={s.miniPath} lang="en">{st.path}</span>
                 <span className={s.miniDate} lang="en">{st.at}</span>
               </li>

@@ -54,7 +54,7 @@ function similarity(a: string, b: string): number {
 function routeWords(r: LedgerEntry): string[] {
   const slug = r.href === "/" ? [] : pathWords(r.href);
   const title = r.title.toLowerCase().split(/\s+/);
-  // Joined forms too, so "/tidechart" still finds "/tide-chart".
+  // Joined forms too, so "/oldpost" still finds "/old-post".
   return Array.from(new Set([...slug, slug.join(""), ...title, ...r.aliases].filter(Boolean)));
 }
 

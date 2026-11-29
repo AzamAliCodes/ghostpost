@@ -1,32 +1,28 @@
-import type { ShellSpec } from "@/lib/shell";
 import { en } from "@/lib/i18n";
 import { shorten } from "@/lib/address";
-import { Shell } from "./Shell";
+import { fnv1a } from "@/lib/hash";
+import type { Ghost } from "@/lib/ghosts";
 import s from "./office.module.css";
 
-// The hero: a scalloped 404 postage stamp showing the visitor's own shell,
-// with a round postmark that prints their broken path and today's date.
-// Server-rendered, so the date is set once on the server (no hydration drift).
-export function HeroStamp({ path, shell, date }: { path: string; shell: ShellSpec; date: string }) {
+// A scalloped 404 stamp pinned to the escape card, with a round postmark that
+// prints the visitor's broken path and today's date. Rendered on the server,
+// so the date is set once (no hydration drift). Its tilt comes from the path.
+export function HeroStamp({ path, date, ghost }: { path: string; date: string; ghost: Ghost }) {
   const ring = en.postmark(shorten(path, 20), date);
+  const tilt = ((fnv1a(path) % 11) - 5) * 1.4 + 6;
   return (
-    <figure className={`${s.hero} obj`} lang="en">
-      <div className={s.stampWrap}>
-        <div className={s.stampEdge}>
-          <div className={s.stampFrame}>
-            <div className={s.stampTop}>
-              <span className={s.denomination} aria-hidden="true">404</span>
-            </div>
-            <div className={s.stampShellBox} data-hero-shell>
-              <Shell spec={shell} className={s.stampShell} title={`${shell.name}, the empty home of ${path}`} />
-            </div>
-            <span className={s.stampName} aria-hidden="true">{shell.name}</span>
-            <span className={`tag ${s.stampFoot}`}>{en.heroStamp}</span>
-          </div>
+    <figure className={`${s.cardStamp} obj`} lang="en" style={{ ["--stamp-tilt" as string]: `${tilt.toFixed(1)}deg` }}>
+      <div className={s.stampEdge}>
+        <div className={s.stampFrame}>
+          <span className={s.denomination} aria-hidden="true">404</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={ghost.small} width={200} height={200} alt="" className={s.stampGhost} data-stamp-ghost />
         </div>
-        <Postmark ring={ring} date={date} />
       </div>
-      <figcaption className={s.srOnly}>Postmarked {ring}</figcaption>
+      <Postmark ring={ring} date={date} />
+      <figcaption className={s.srOnly}>
+        {en.heroStamp}. Postmarked {ring}
+      </figcaption>
     </figure>
   );
 }

@@ -1,21 +1,19 @@
 import { headers } from "next/headers";
 import { matchRoutes } from "@/lib/match";
-import { growShell } from "@/lib/shell";
+import { ghostFor } from "@/lib/ghosts";
 import { en } from "@/lib/i18n";
 import { OfficeProvider } from "@/components/OfficeContext";
 import { EscapeBar } from "@/components/EscapeBar";
-import { Envelope } from "@/components/Envelope";
 import { HeroStamp } from "@/components/HeroStamp";
-import { Listen } from "@/components/Listen";
-import { Inkwell } from "@/components/Inkwell";
-import { Pool, type PoolShell } from "@/components/Pool";
+import { Counter } from "@/components/Counter";
 import { Drawer } from "@/components/Drawer";
 import { SoundToggle } from "@/components/SoundToggle";
+import { GhostBurst } from "@/components/GhostBurst";
 import s from "@/components/office.module.css";
 
 // Next.js serves this with HTTP 404 for every unmatched path, shallow or
-// nested. The path arrives via the x-lost-path header set in proxy.ts, so
-// the envelope, stamp and guesses are all in the first HTML, no JS needed.
+// nested. The path arrives via the x-lost-path header set in proxy.ts, so the
+// explanation, stamp and the three guesses are all in the first HTML.
 
 function readPath(raw: string | null) {
   try {
@@ -38,11 +36,11 @@ function today() {
 export default async function NotFound() {
   const path = readPath((await headers()).get("x-lost-path")) || "/";
   const { guesses, confident } = matchRoutes(path);
-  const shell = growShell(path);
   const date = today();
-
-  const shells: PoolShell[] = guesses.map((g) => ({ href: g.href, title: g.title, blurb: g.blurb, spec: growShell(g.href) }));
-  // Home is always one click away in the escape bar, so the counter keeps to three shells.
+  const destinations = guesses.map((g) => ({ href: g.href, title: g.title }));
+  // Each broken link gets its own ghost, and the stamp shows a different one.
+  const ghost = ghostFor(path);
+  const stampGhost = ghostFor(path, 3);
 
   return (
     <OfficeProvider path={path} best={{ href: guesses[0].href, title: guesses[0].title }} confident={confident} today={date.iso}>
@@ -53,17 +51,17 @@ export default async function NotFound() {
           <SoundToggle />
         </header>
         <main id="main" className={s.layout}>
-          <div className={s.left}>
-            <EscapeBar />
-            <Listen>
-              <HeroStamp path={path} shell={shell} date={date.postmark} />
-            </Listen>
-          </div>
-          <section className={`${s.right} ${s.counter}`} aria-label="The counter">
-            <Inkwell />
-            <Pool shells={shells} letter={<Envelope path={path} />} extra={<Drawer shellName={shell.name} date={date.postmark} />} />
-          </section>
+          <EscapeBar stamp={<HeroStamp path={path} date={date.postmark} ghost={stampGhost} />} />
+          <Counter destinations={destinations} ghost={ghost} extra={<Drawer date={date.postmark} ghostSrc={ghost.src} />} />
         </main>
+        <footer className={s.credit}>
+          Ghost art:{" "}
+          <a href="https://www.freepik.com" rel="noopener" target="_blank">
+            Freepik
+          </a>{" "}
+          and others (see README)
+        </footer>
+        <GhostBurst />
       </div>
     </OfficeProvider>
   );

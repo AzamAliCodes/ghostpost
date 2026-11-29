@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LANGS } from "@/lib/i18n";
 import { downloadPostcard, postcardSvg } from "@/lib/postcard";
+import { toAddress } from "@/lib/address";
 import * as sound from "@/lib/sound";
 import { useOffice } from "./OfficeContext";
 import { StampAlbum, type AlbumHandle } from "./StampAlbum";
@@ -10,7 +11,7 @@ import s from "./office.module.css";
 
 // One disclosure button holds every extra: stamp album, language, sound,
 // calm tide and the postcard.
-export function Drawer({ shellName, date }: { shellName: string; date: string }) {
+export function Drawer({ date, ghostSrc }: { date: string; ghostSrc: string }) {
   const { t, lang, setLang, soundOn, toggleSound, calm, setCalm, stamps, path, visit } = useOffice();
   const [open, setOpen] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
@@ -43,14 +44,19 @@ export function Drawer({ shellName, date }: { shellName: string; date: string })
 
 
 
-  const savePostcard = () => {
-    const svg = document.querySelector("[data-hero-shell] svg");
-    if (!svg) return;
+  const savePostcard = async () => {
     sound.play("tap");
     const slug = path.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").slice(0, 40) || "lost";
-    void downloadPostcard(
-      postcardSvg({ shellSvg: svg.outerHTML, path, shellName, date, headline: "This page moved shells.", office: "Tidepool Forwarding Office" }),
-      `return-to-shell-${slug}.png`,
+    // The ghost goes into the SVG as a data URL: an SVG drawn to a canvas can't fetch files.
+    const blob = await (await fetch(ghostSrc)).blob();
+    const ghost = await new Promise<string>((done) => {
+      const r = new FileReader();
+      r.onload = () => done(String(r.result));
+      r.readAsDataURL(blob);
+    });
+    await downloadPostcard(
+      postcardSvg({ ghost, path, address: toAddress(path), date, headline: "This page left a ghost behind.", office: "Ghost Post Office" }),
+      `return-to-sender-${slug}.png`,
     );
   };
 
@@ -105,7 +111,7 @@ export function Drawer({ shellName, date }: { shellName: string; date: string })
           </div>
 
           <div className={s.drawerItem}>
-            <button type="button" className="button" onClick={savePostcard}>
+            <button type="button" className="button" onClick={() => void savePostcard()}>
               <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
                 <path d="M12 4v11m-5-5 5 5 5-5M5 20h14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
