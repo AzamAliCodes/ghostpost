@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 // No redirects or catch-alls: every unmatched path must reach app/not-found.tsx
-// and return a real HTTP 404 (Gate 02). The only rewrite is /500 (see below).
+// and return a real HTTP 404 (Gate 02).
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // A missing URL with a trailing slash (/deep/missing/route/) must answer 404
@@ -15,11 +15,6 @@ const nextConfig: NextConfig = {
   experimental: { inlineCss: true },
   // Ghost art, sounds and voice lines: let browsers (and Vercel's edge) keep
   // them, so a ghost or a voice line downloads once, not on every page.
-  // Next.js builds its own static /500 page and Vercel serves it before the
-  // proxy runs; this rewrite (checked before files) sends /500 to our page.
-  async rewrites() {
-    return { beforeFiles: [{ source: "/500", destination: "/s/500" }], afterFiles: [], fallback: [] };
-  },
   async headers() {
     const media = { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" };
     return ["/art/:path*", "/sounds/:path*", "/voice/:path*"].map((source) => ({ source, headers: [media] }));

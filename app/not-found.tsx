@@ -12,6 +12,7 @@ import { SaveStamp } from "@/components/SaveStamp";
 import { LangSwitch } from "@/components/LangSwitch";
 import { SoundToggle } from "@/components/SoundToggle";
 import { GhostBurst } from "@/components/GhostBurst";
+import { CodeIntro } from "@/components/CodeIntro";
 import s from "@/components/office.module.css";
 
 // Next.js serves this with HTTP 404 for every unmatched path, shallow or
@@ -45,6 +46,8 @@ export default async function NotFound() {
 
   return (
     <OfficeProvider path={path} best={{ href: guesses[0].href, title: guesses[0].title }} confident={confident} today={date.iso}>
+      {/* the 404 stamp + postmark first (like every status-code page), then the page */}
+      <CodeIntro code={404} label="Not found" path={path} serverDate={date.postmark} />
       <div className={s.office}>
         <title>{en.title}</title>
         <header className={s.topbar}>

@@ -1,4 +1,4 @@
-import { afterIntro, booThisLoad } from "./intro";
+import { afterIntro, booThisLoad, interactedHere } from "./intro";
 // Every sound in the office: paper and stamp sounds are short CC0 recordings
 // (public/sounds/paper-*.mp3); the rest is synthesised with Web Audio.
 // Silent until enable() is called from a click or key press.
@@ -187,6 +187,8 @@ export function mute() {
 }
 
 export const isOn = () => on;
+/** Sound is on AND the browser has let it start (after a click or key press). */
+export const isPlaying = () => on && ctx?.state === "running";
 
 export function setCalm(v: boolean) {
   calm = v;
@@ -343,12 +345,15 @@ export async function tryAutostart(): Promise<boolean> {
 
 // One Boo greeting ("wooo" + laugh) per page load, shared by every page.
 let greeted = false;
-export function greetOnce() {
+/** `auto`: the arrival Boo (not one asked for by a click); like the blast, it's
+ * skipped if the visitor has already clicked or pressed a key on this page. */
+export function greetOnce(auto = false) {
   if (greeted || !on) return;
   greeted = true;
   if (!booThisLoad()) return; // only on a reload or a fresh visit, never between our own pages
   // on code pages, wait for the stamp intro to go so the sound lands with the blast
   afterIntro(() => {
+    if (auto && interactedHere()) return;
     playClip(CLIPS.woo);
     window.setTimeout(() => playClip(CLIPS.laugh, 0.8), 1100);
   });

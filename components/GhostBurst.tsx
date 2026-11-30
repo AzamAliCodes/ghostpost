@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { GHOSTS } from "@/lib/ghosts";
-import { afterIntro, booAlways, booThisLoad } from "@/lib/intro";
+import { afterIntro, booAlways, booThisLoad, interactedHere } from "@/lib/intro";
 import s from "./office.module.css";
 
 // The first two seconds: every ghost in the office pops out of the middle,
@@ -33,9 +33,10 @@ export function GhostBurst({ always = false }: { always?: boolean }) {
         if (!live || (first && burstThisLoad)) return;
         if (first) burstThisLoad = true;
         // The opening Boo is for arriving. If the visitor has already clicked or
-        // pressed a key (e.g. Ask the ghost during the stamp intro), don't pop it
-        // up over what they're doing.
-        if (first && typeof navigator !== "undefined" && "userActivation" in navigator && navigator.userActivation.hasBeenActive) return;
+        // pressed a key on this page (e.g. Ask the ghost during the stamp intro),
+        // don't pop it up over what they're doing. (The click on a stamp that
+        // brought them here doesn't count.)
+        if (first && interactedHere()) return;
         setRun((r) => r + 1);
       });
     };

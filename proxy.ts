@@ -14,7 +14,19 @@ import { hasPage } from "@/lib/statuses";
 // (The hackathon brief calls this middleware.ts; Next 16 calls it proxy.)
 const CLEARED = "gpo_cache_v2";
 
-export function proxy(req: NextRequest) {
+export async function proxy(req: NextRequest) {
+  // /500: on Vercel any 500 answered by a server function is swapped for
+  // Next's own 500 page, so the proxy answers /500 itself with our prebuilt
+  // 500 page (the same page every other code gets) and the real 500 status.
+  if (/^\/500\/?$/.test(req.nextUrl.pathname)) {
+    const page = await fetch(new URL("/code/500", req.url), { headers: { "x-gpo-internal": "1" } }).catch(() => null);
+    if (page?.ok) {
+      return new NextResponse(page.body, {
+        status: 500,
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate", "x-robots-tag": "noindex" },
+      });
+    }
+  }
   const res = route(req);
   // (local only: it was needed for browsers that had seen the old dev builds)
   const local = /^(localhost|127\.0\.0\.1)$/.test(req.nextUrl.hostname);

@@ -84,16 +84,16 @@ export function OfficeProvider({ path, best, confident, today, children }: Props
       setSoundOn(true);
       soundOnRef.current = true;
       let greeted = false;
-      const greet = () => {
+      const greet = (auto = false) => {
         if (greeted) return;
         greeted = true;
-        sound.greetOnce();
+        sound.greetOnce(auto);
         sound.startAmbient();
       };
       // Sound is on unless muted: start it right away where the browser allows
       // (e.g. after a click on another page of this site); otherwise on the first click.
       void sound.tryAutostart().then((ok) => {
-        if (ok) greet();
+        if (ok) greet(true);
       });
       const wake = (e: Event) => {
         // A click on the sound button itself means "mute", not "play".
@@ -155,6 +155,14 @@ export function OfficeProvider({ path, best, confident, today, children }: Props
   }, []);
 
   const toggleSound = useCallback(() => {
+    // "On" but not heard yet (the browser waits for a click): this click starts
+    // the sound instead of muting it, so nobody mutes it by accident.
+    if (soundOnRef.current && !sound.isPlaying()) {
+      sound.enable();
+      sound.play("tap");
+      sound.startAmbient();
+      return;
+    }
     if (soundOnRef.current) {
       soundOnRef.current = false;
       sound.mute();

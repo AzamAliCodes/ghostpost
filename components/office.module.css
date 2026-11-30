@@ -260,9 +260,15 @@
   border: 2px dashed var(--stamp-dash); box-shadow: 8px 8px 0 var(--stamp-shadow); padding: 1.4rem 2.4rem 1.2rem;
   rotate: -6deg; animation: slam 0.42s cubic-bezier(.3, 1.6, .5, 1) both; }
 .codeIntroCode { font: 700 clamp(4rem, 18vw, 7.5rem)/1 var(--font-head); }
-.codeIntroLabel { font: 600 0.9rem/1.2 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; }
-.codeIntroMark { width: 7.5rem; color: #542430; rotate: -12deg; margin-top: -2.6rem; margin-left: 9rem;
+.codeIntroLabel { font: 600 0.9rem/1.2 ui-monospace, 'Cascadia Mono', Consolas, 'Courier New', monospace; letter-spacing: 0.14em; text-transform: uppercase; }
+.codeIntroMark { width: 9rem; color: #542430; rotate: -12deg; margin-top: -2.4rem; margin-left: 14rem;
   opacity: 0; animation: slam 0.35s cubic-bezier(.3, 1.6, .5, 1) 0.4s forwards; }
+/* phones: the stamp always fits the screen, the postmark sits on its corner */
+@media (max-width: 34rem) {
+  .codeIntroStamp { max-width: calc(100vw - 3rem); padding: 1.1rem 1.4rem 1rem; }
+  .codeIntroLabel { text-align: center; font-size: 0.8rem; }
+  .codeIntroMark { width: 7.2rem; margin-top: -2rem; margin-left: 7rem; }
+}
 @keyframes slam { from { opacity: 0; scale: 1.9; } to { opacity: 1; scale: 1; } }
 @media (prefers-reduced-motion: reduce) { .codeIntro { display: none; } }
 

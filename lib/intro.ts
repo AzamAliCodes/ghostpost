@@ -44,3 +44,16 @@ export function booThisLoad(): boolean {
   }
   return fresh;
 }
+
+// Has the visitor clicked or pressed a key on THIS page? (The browser also
+// counts the click on another page that brought them here; that one must not
+// cancel this page's Boo, so we track our own.)
+let interacted = false;
+if (typeof window !== "undefined") {
+  const mark = () => {
+    interacted = true;
+  };
+  window.addEventListener("pointerdown", mark, true);
+  window.addEventListener("keydown", mark, true);
+}
+export const interactedHere = () => interacted;

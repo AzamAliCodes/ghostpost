@@ -37,7 +37,7 @@ export function PageSound() {
       greet();
     };
     // Sound is on unless muted: start right away where the browser allows it.
-    if (!sound.hasGreeted()) void sound.tryAutostart().then((ok) => (ok ? greet() : undefined));
+    if (!sound.hasGreeted()) void sound.tryAutostart().then((ok) => (ok ? sound.greetOnce(true) : undefined));
     window.addEventListener("pointerdown", wake, true);
     window.addEventListener("keydown", wake, true);
     return () => {
@@ -48,6 +48,12 @@ export function PageSound() {
   }, []);
 
   const toggle = () => {
+    // "On" but not heard yet: this click starts the sound instead of muting it.
+    if (onRef.current && !sound.isPlaying()) {
+      sound.enable();
+      sound.play("tap");
+      return;
+    }
     if (onRef.current) {
       onRef.current = false;
       sound.mute();
